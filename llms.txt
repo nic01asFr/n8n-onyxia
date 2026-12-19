@@ -1,0 +1,9 @@
+# n8n-onyxia
+
+> n8n + serveur MCP pour SSPCloud Onyxia : chart Helm aux conventions InseeFrLab, installation en une commande.
+
+- Dépôt / Repository: https://github.com/nic01asFr/n8n-onyxia
+- Vitrine (fr): https://nic01asfr.github.io/n8n-onyxia/
+- Hub: https://nic01asfr.github.io/ · https://nic01asfr.github.io/api/reseau.json
+
+La documentation technique est dans le README du dépôt. / The technical documentation is in the repository README.
