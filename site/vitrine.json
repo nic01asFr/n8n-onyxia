@@ -1,6 +1,6 @@
 {
   "nom": "n8n pour Onyxia",
-  "pitch": "Ton instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, un serveur MCP pour que ton assistant IA construise les workflows avec toi, et un portail pour les confier à tes collègues depuis Grist.",
+  "pitch": "Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.",
   "couleur": "#EA4B71",
   "depot": "https://github.com/nic01asFr/n8n-onyxia",
   "tags": [
@@ -12,30 +12,30 @@
     "Helm"
   ],
   "produit": {
-    "accroche": "n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans ton espace SSPCloud comme n'importe quel service Onyxia : URL publique, mot de passe affiché dans « Mes services », données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer tes workflows.",
+    "accroche": "n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n'importe quel service Onyxia : URL publique, mot de passe affiché dans « Mes services », données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.",
     "sequence": [
       {
-        "titre": "Tu lances le service",
-        "texte": "Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, ton email et un mot de passe à usage unique."
+        "titre": "Lancer le service",
+        "texte": "Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, l'email et un mot de passe à usage unique."
       },
       {
         "titre": "Le pod se prépare seul",
-        "texte": "Un conteneur annexe crée ton compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé."
+        "texte": "Un conteneur annexe crée le compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé."
       },
       {
-        "titre": "Tu ouvres l'éditeur",
+        "titre": "Ouvrir l'éditeur",
         "texte": "Le bouton « Ouvrir » d'Onyxia mène à n8n ; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie."
       },
       {
-        "titre": "Tu branches ton assistant",
-        "texte": "Les notes donnent l'adresse MCP, le jeton et la commande « claude mcp add » prête à coller. Tu décris un workflow, l'assistant le construit dans ton instance."
+        "titre": "Brancher un assistant",
+        "texte": "Les notes donnent l'adresse MCP, le jeton et la commande « claude mcp add » prête à coller. Un workflow décrit en langage courant, l'assistant le construit dans l'instance."
       }
     ],
     "contextes": [
       {
         "titre": "Automatiser une chaîne de traitement",
-        "texte": "Récupérer un fichier chaque nuit, le déposer sur ton S3 SSPCloud, prévenir l'équipe.",
-        "pourquoi": "Le planificateur de n8n tourne dans ton espace, près de tes données."
+        "texte": "Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l'équipe.",
+        "pourquoi": "Le planificateur de n8n tourne dans l'espace SSPCloud, près des données."
       },
       {
         "titre": "Recevoir des webhooks",
@@ -44,23 +44,23 @@
       },
       {
         "titre": "Prototyper avec un assistant",
-        "texte": "Tu décris le besoin en langage naturel ; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.",
+        "texte": "Le besoin est décrit en langage naturel ; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.",
         "pourquoi": "Le serveur MCP connaît le catalogue complet des nœuds n8n."
       },
       {
         "titre": "Outiller une équipe qui n'ouvre pas n8n",
-        "texte": "Analyser une page, résumer un texte, enrichir une liste : tes collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.",
+        "texte": "Analyser une page, résumer un texte, enrichir une liste : des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.",
         "pourquoi": "Le résultat s'ajoute au document partagé, à côté des données de l'équipe."
       }
     ]
   },
   "portail": {
-    "titre": "Tes workflows en formulaires dans Grist",
-    "accroche": "Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de tes collègues : tu choisis les workflows, tu dessines leur formulaire, et ils les lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.",
+    "titre": "Des workflows en formulaires dans Grist",
+    "accroche": "Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de collègues : on choisit les workflows, on dessine leur formulaire, et ils se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.",
     "etapes": [
       {
-        "titre": "Tu configures",
-        "texte": "Dans le widget, tu te connectes à ton n8n avec le jeton MCP ou ton compte, puis tu choisis un workflow à déclencheur Webhook. L'éditeur règle son formulaire : étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.",
+        "titre": "Configurer",
+        "texte": "Dans le widget, la connexion à n8n se fait avec le jeton MCP ou un compte, puis on choisit un workflow à déclencheur Webhook. L'éditeur règle son formulaire : étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.",
         "images": [
           {
             "fichier": "portail-editeur.png",
@@ -72,11 +72,11 @@
         ]
       },
       {
-        "titre": "Tu ouvres l'action dans un document",
-        "texte": "Une action n'apparaît que dans les documents où tu l'ouvres, par défaut aux seuls comptes Grist connectés. Tu décides si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat."
+        "titre": "Ouvrir l'action dans un document",
+        "texte": "Une action n'apparaît que dans les documents où elle est ouverte, par défaut aux seuls comptes Grist connectés. Il reste à décider si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat."
       },
       {
-        "titre": "Tes collègues la lancent",
+        "titre": "Les collègues la lancent",
         "texte": "Un formulaire guidé, ce qui sera transmis dit avant l'envoi, puis le résultat mis en forme : statut, texte, liste, lien. La ligne s'ajoute à la table choisie, avec les droits de la personne.",
         "images": [
           {
@@ -121,11 +121,11 @@
       "texte": "Le compte owner existe dès le démarrage, le serveur MCP exige un jeton Bearer, et la clé API qu'il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité."
     },
     {
-      "titre": "Tes données restent chez toi",
-      "texte": "Workflows, credentials chiffrées et base SQLite vivent sur un volume de ton namespace. PostgreSQL Onyxia en option."
+      "titre": "Les données restent dans l'espace",
+      "texte": "Workflows, credentials chiffrées et base SQLite vivent sur un volume du namespace. PostgreSQL Onyxia en option."
     }
   ],
-  "titreFonctionnalites": "Ce que tu peux faire",
+  "titreFonctionnalites": "Ce qu’il permet",
   "fonctionnalites": [
     {
       "titre": "Plus de 400 intégrations",
@@ -139,17 +139,17 @@
     },
     {
       "titre": "Workflows en formulaires dans Grist",
-      "texte": "Choisis des workflows, dessine leur formulaire dans un éditeur visuel : tes collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.",
+      "texte": "Choisir des workflows, dessiner leur formulaire dans un éditeur visuel : des collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.",
       "pourQui": "Pour qui : les équipes qui partagent un traitement avec des personnes qui n'ouvrent pas n8n."
     },
     {
       "titre": "PostgreSQL Onyxia découvert automatiquement",
-      "texte": "Coche une case : si ton projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.",
+      "texte": "Une case à cocher : si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.",
       "pourQui": "Pour qui : les équipes qui partagent une instance."
     },
     {
       "titre": "Accès restreint en option",
-      "texte": "Liste d'IP autorisées et politique réseau, reprises des réglages de ta région Onyxia.",
+      "texte": "Liste d'IP autorisées et politique réseau, reprises des réglages de la région Onyxia.",
       "pourQui": "Pour qui : les instances qui traitent des données sensibles."
     }
   ],

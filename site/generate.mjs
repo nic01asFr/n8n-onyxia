@@ -90,7 +90,7 @@ function blocFonctionnalites(v) {
   const l = v.fonctionnalites || [];
   if (!l.length) return "";
   return `<section id="fonctionnalites">
-    <h2><span class="sec-label">Capacités</span> ${echapper(v.titreFonctionnalites || "Ce que tu peux faire")}</h2>
+    <h2><span class="sec-label">Capacités</span> ${echapper(v.titreFonctionnalites || "Ce qu’il permet")}</h2>
     <div class="grid">
 ${l.map((f) => `      <article class="node-card">
         <h3>${echapper(f.titre)}</h3>
@@ -118,17 +118,17 @@ function blocInstaller(versions) {
         <h3>Terminal Jupyter</h3>
         <p>Lance un service Jupyter avec le rôle Kubernetes <b>Edit</b>, puis :</p>
         ${code(`curl -sL ${PAGES_URL}/install.sh | bash`)}
-        <p class="note">Hôtes, mot de passe et enregistrement dans « Mes services » sont faits pour toi.</p>
+        <p class="note">Hôtes, mot de passe et enregistrement dans « Mes services » sont faits automatiquement.</p>
       </article>
       <article class="node-card">
         <h3>Catalogue Onyxia</h3>
-        <p>Une fois ce dépôt référencé comme catalogue par les administrateurs de ta plateforme, n8n se lance depuis le formulaire, comme les services officiels.</p>
+        <p>Une fois ce dépôt référencé comme catalogue par les administrateurs de la plateforme, n8n se lance depuis le formulaire, comme les services officiels.</p>
         ${code(`${PAGES_URL}/index.yaml`)}
         <p class="note">Adresse du dépôt Helm à déclarer côté Onyxia.</p>
       </article>
       <article class="node-card">
         <h3>Helm</h3>
-        <p>Pour régler chaque valeur toi-même :</p>
+        <p>Pour régler chaque valeur à la main :</p>
         ${code(`helm repo add n8n-onyxia ${PAGES_URL}
 helm install n8n n8n-onyxia/n8n --version ${versions.chart} \\
   --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \\
@@ -143,7 +143,7 @@ helm install n8n n8n-onyxia/n8n --version ${versions.chart} \\
 
 function blocMcp() {
   return `<section id="mcp">
-    <h2><span class="sec-label">Assistant</span> Brancher Claude sur ton n8n</h2>
+    <h2><span class="sec-label">Assistant</span> Brancher Claude sur n8n</h2>
     <p class="lead">Les notes du service donnent l'adresse et le jeton exacts. Avec Claude Code :</p>
     ${code(`claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \\
   --header "Authorization: Bearer <jeton affiché dans les notes>"`)}
@@ -257,10 +257,10 @@ function blocStack(stack) {
 function blocMigration() {
   return `<section id="migration">
     <h2><span class="sec-label">Migration</span> Depuis les charts 0.x</h2>
-    <p class="lead">Les charts 0.x installaient n8n 1.x et un chart n8n-mcp séparé. Une seule commande reprend ton instance, avec ses workflows, credentials, webhooks et URL, et la passe sur le chart actuel. Le script refuse de le faire sans que tu le demandes.</p>
+    <p class="lead">Les charts 0.x installaient n8n 1.x et un chart n8n-mcp séparé. Une seule commande reprend l’instance existante, avec ses workflows, credentials, webhooks et URL, et la passe sur le chart actuel. Le script ne le fait que sur demande explicite.</p>
     ${code(`curl -sL ${PAGES_URL}/install.sh | MIGRATE=true bash`)}
     <ol class="steps">
-      <li><span class="n">1</span><div><b>Sauvegarde</b><p>Archive du volume et clé de chiffrement, dans le dossier courant de ton Jupyter, avant toute modification.</p></div></li>
+      <li><span class="n">1</span><div><b>Sauvegarde</b><p>Archive du volume et clé de chiffrement, dans le dossier courant du Jupyter, avant toute modification.</p></div></li>
       <li><span class="n">2</span><div><b>Passage par la dernière n8n 1.x</b><p>n8n ne migre sa base vers 2.x que depuis la dernière 1.x : un saut direct fait perdre aux workflows leur propriétaire. Le script fait donc l'étape intermédiaire.</p></div></li>
       <li><span class="n">3</span><div><b>Passage au chart actuel</b><p>Même volume, même taille, mêmes hôtes. L'ancienne release n8n-mcp est retirée : le serveur MCP intégré reprend son adresse, avec un nouveau jeton affiché dans les notes.</p></div></li>
       <li><span class="n">4</span><div><b>Enregistrement dans Onyxia</b><p>Le service apparaît dans « Mes services », avec ses notes et ses boutons.</p></div></li>
