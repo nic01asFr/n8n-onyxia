@@ -512,6 +512,7 @@ export function rendreHtml(v, versions, base = BASE) {
     <p>Chart MIT · n8n sous <a href="https://docs.n8n.io/sustainable-use-license/">Sustainable Use License</a> · n8n-mcp MIT · <a href="${echapper(v.depot)}">${echapper(depotCourt)}</a></p>
     <p>Même langage visuel que l'éditeur n8n. Doc technique dans le dépôt. Projet indépendant, non affilié à n8n GmbH.</p>
   </footer>
+  <script src="https://nic01asfr.github.io/reseau.js" data-projet="n8n-onyxia" defer></script>
 </body>
 </html>
 `;
