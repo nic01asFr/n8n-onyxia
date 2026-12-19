@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>n8n pour Onyxia</title>
-  <meta name="description" content="Ton instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour que ton assistant IA construise les workflows avec toi, et un portail pour les confier à tes collègues depuis Grist." />
+  <meta name="description" content="Une instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist." />
   <meta property="og:title" content="n8n pour Onyxia" />
-  <meta property="og:description" content="Ton instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour que ton assistant IA construise les workflows avec toi, et un portail pour les confier à tes collègues depuis Grist." />
+  <meta property="og:description" content="Une instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#1b1a23" />
   <link rel="canonical" href="https://nic01asfr.github.io/n8n-onyxia/" />
@@ -165,7 +165,7 @@
     <div class="wrap">
       <p class="eyebrow">Service Onyxia</p>
       <h1 class="brand">n8n pour Onyxia</h1>
-      <p class="pitch">Ton instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour que ton assistant IA construise les workflows avec toi, et un portail pour les confier à tes collègues depuis Grist.</p>
+      <p class="pitch">Une instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.</p>
       <div class="tags"><span class="tag">n8n</span><span class="tag">MCP</span><span class="tag">Grist</span><span class="tag">Onyxia</span><span class="tag">SSPCloud</span><span class="tag">Helm</span></div>
       <div class="cta">
         <a class="btn primary" href="#installer">Installer</a>
@@ -208,7 +208,7 @@
   </header>
   <main class="wrap">
     <section id="produit">
-      <p class="accroche">n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans ton espace SSPCloud comme n'importe quel service Onyxia&nbsp;: URL publique, mot de passe affiché dans «&nbsp;Mes services&nbsp;», données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer tes workflows.</p>
+      <p class="accroche">n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n'importe quel service Onyxia&nbsp;: URL publique, mot de passe affiché dans «&nbsp;Mes services&nbsp;», données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.</p>
       <div class="chiffres">
       <div><strong>2.38.6</strong><span>version de n8n</span></div>
       <div><strong>2.84.0</strong><span>version du serveur MCP</span></div>
@@ -221,11 +221,11 @@
       <ul class="points">
       <li><b>Un service Onyxia comme les autres</b> Formulaire, bouton «&nbsp;Ouvrir&nbsp;», mot de passe à copier, mise en veille&nbsp;: le chart suit les conventions des catalogues officiels InseeFrLab.</li>
       <li><b>Rien d'ouvert par défaut</b> Le compte owner existe dès le démarrage, le serveur MCP exige un jeton Bearer, et la clé API qu'il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité.</li>
-      <li><b>Tes données restent chez toi</b> Workflows, credentials chiffrées et base SQLite vivent sur un volume de ton namespace. PostgreSQL Onyxia en option.</li>
+      <li><b>Les données restent dans l'espace</b> Workflows, credentials chiffrées et base SQLite vivent sur un volume du namespace. PostgreSQL Onyxia en option.</li>
     </ul>
     </section>
     <section id="fonctionnalites">
-    <h2><span class="sec-label">Capacités</span> Ce que tu peux faire</h2>
+    <h2><span class="sec-label">Capacités</span> Ce qu’il permet</h2>
     <div class="grid">
       <article class="node-card">
         <h3>Plus de 400 intégrations</h3>
@@ -239,17 +239,17 @@
       </article>
       <article class="node-card">
         <h3>Workflows en formulaires dans Grist</h3>
-        <p>Choisis des workflows, dessine leur formulaire dans un éditeur visuel&nbsp;: tes collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.</p>
+        <p>Choisir des workflows, dessiner leur formulaire dans un éditeur visuel&nbsp;: des collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.</p>
         <p class="note">Pour qui&nbsp;: les équipes qui partagent un traitement avec des personnes qui n'ouvrent pas n8n.</p>
       </article>
       <article class="node-card">
         <h3>PostgreSQL Onyxia découvert automatiquement</h3>
-        <p>Coche une case&nbsp;: si ton projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.</p>
+        <p>Une case à cocher&nbsp;: si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.</p>
         <p class="note">Pour qui&nbsp;: les équipes qui partagent une instance.</p>
       </article>
       <article class="node-card">
         <h3>Accès restreint en option</h3>
-        <p>Liste d'IP autorisées et politique réseau, reprises des réglages de ta région Onyxia.</p>
+        <p>Liste d'IP autorisées et politique réseau, reprises des réglages de la région Onyxia.</p>
         <p class="note">Pour qui&nbsp;: les instances qui traitent des données sensibles.</p>
       </article>
     </div>
@@ -257,10 +257,10 @@
     <section id="parcours">
     <h2><span class="sec-label">Parcours</span> Le parcours</h2>
     <ol class="steps">
-      <li><span class="n">1</span><div><b>Tu lances le service</b><p>Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, ton email et un mot de passe à usage unique.</p></div></li>
-      <li><span class="n">2</span><div><b>Le pod se prépare seul</b><p>Un conteneur annexe crée ton compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé.</p></div></li>
-      <li><span class="n">3</span><div><b>Tu ouvres l'éditeur</b><p>Le bouton «&nbsp;Ouvrir&nbsp;» d'Onyxia mène à n8n&nbsp;; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie.</p></div></li>
-      <li><span class="n">4</span><div><b>Tu branches ton assistant</b><p>Les notes donnent l'adresse MCP, le jeton et la commande «&nbsp;claude mcp add&nbsp;» prête à coller. Tu décris un workflow, l'assistant le construit dans ton instance.</p></div></li>
+      <li><span class="n">1</span><div><b>Lancer le service</b><p>Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, l'email et un mot de passe à usage unique.</p></div></li>
+      <li><span class="n">2</span><div><b>Le pod se prépare seul</b><p>Un conteneur annexe crée le compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé.</p></div></li>
+      <li><span class="n">3</span><div><b>Ouvrir l'éditeur</b><p>Le bouton «&nbsp;Ouvrir&nbsp;» d'Onyxia mène à n8n&nbsp;; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie.</p></div></li>
+      <li><span class="n">4</span><div><b>Brancher un assistant</b><p>Les notes donnent l'adresse MCP, le jeton et la commande «&nbsp;claude mcp add&nbsp;» prête à coller. Un workflow décrit en langage courant, l'assistant le construit dans l'instance.</p></div></li>
     </ol>
   </section>
     <section id="installer">
@@ -270,17 +270,17 @@
         <h3>Terminal Jupyter</h3>
         <p>Lance un service Jupyter avec le rôle Kubernetes <b>Edit</b>, puis :</p>
         <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash</code></pre>
-        <p class="note">Hôtes, mot de passe et enregistrement dans « Mes services » sont faits pour toi.</p>
+        <p class="note">Hôtes, mot de passe et enregistrement dans « Mes services » sont faits automatiquement.</p>
       </article>
       <article class="node-card">
         <h3>Catalogue Onyxia</h3>
-        <p>Une fois ce dépôt référencé comme catalogue par les administrateurs de ta plateforme, n8n se lance depuis le formulaire, comme les services officiels.</p>
+        <p>Une fois ce dépôt référencé comme catalogue par les administrateurs de la plateforme, n8n se lance depuis le formulaire, comme les services officiels.</p>
         <pre class="code"><code>https://nic01asfr.github.io/n8n-onyxia/index.yaml</code></pre>
         <p class="note">Adresse du dépôt Helm à déclarer côté Onyxia.</p>
       </article>
       <article class="node-card">
         <h3>Helm</h3>
-        <p>Pour régler chaque valeur toi-même :</p>
+        <p>Pour régler chaque valeur à la main :</p>
         <pre class="code"><code>helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia
 helm install n8n n8n-onyxia/n8n --version 1.2.0 \
   --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \
@@ -292,15 +292,15 @@ helm install n8n n8n-onyxia/n8n --version 1.2.0 \
     </div>
   </section>
     <section id="mcp">
-    <h2><span class="sec-label">Assistant</span> Brancher Claude sur ton n8n</h2>
+    <h2><span class="sec-label">Assistant</span> Brancher Claude sur n8n</h2>
     <p class="lead">Les notes du service donnent l'adresse et le jeton exacts. Avec Claude Code :</p>
     <pre class="code"><code>claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \
   --header &quot;Authorization: Bearer &lt;jeton affiché dans les notes&gt;&quot;</code></pre>
     <p class="lead">Puis demande par exemple : « Crée un workflow qui récupère chaque matin le flux RSS de l'Insee et me l'envoie par mail. »</p>
   </section>
     <section id="portail">
-    <h2><span class="sec-label">Portail</span> Tes workflows en formulaires dans Grist</h2>
-    <p class="lead">Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de tes collègues&nbsp;: tu choisis les workflows, tu dessines leur formulaire, et ils les lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.</p>
+    <h2><span class="sec-label">Portail</span> Des workflows en formulaires dans Grist</h2>
+    <p class="lead">Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de collègues&nbsp;: on choisit les workflows, on dessine leur formulaire, et ils se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.</p>
     <figure class="apercu schema">
       <div class="canvas">
         <svg viewBox="0 0 784 128" role="img" aria-label="Le portail est la seule porte&nbsp;: il fait vérifier la personne par Grist, appelle le webhook avec son secret, et le résultat est rangé dans le document avec les droits du demandeur.">
@@ -340,14 +340,14 @@ helm install n8n n8n-onyxia/n8n --version 1.2.0 \
       <figcaption>Le portail est la seule porte&nbsp;: il fait vérifier la personne par Grist, appelle le webhook avec son secret, et le résultat est rangé dans le document avec les droits du demandeur.</figcaption>
     </figure>
     <ol class="steps">
-      <li><span class="n">1</span><div><b>Tu configures</b><p>Dans le widget, tu te connectes à ton n8n avec le jeton MCP ou ton compte, puis tu choisis un workflow à déclencheur Webhook. L'éditeur règle son formulaire&nbsp;: étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.</p><div class="shots">
+      <li><span class="n">1</span><div><b>Configurer</b><p>Dans le widget, la connexion à n8n se fait avec le jeton MCP ou un compte, puis on choisit un workflow à déclencheur Webhook. L'éditeur règle son formulaire&nbsp;: étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.</p><div class="shots">
         <figure class="capture">
           <a href="assets/portail-editeur.png" target="_blank" rel="noopener"><img class="shot" src="assets/portail-editeur.png" width="1770" height="1140" alt="L'éditeur d'action du portail&nbsp;: à gauche la présentation et le formulaire, à droite l'aperçu qui lance le workflow." loading="lazy" /></a>
           <figcaption>L'éditeur&nbsp;: le formulaire se règle à gauche, l'aperçu à droite lance vraiment le workflow.</figcaption>
         </figure>
       </div></div></li>
-      <li><span class="n">2</span><div><b>Tu ouvres l'action dans un document</b><p>Une action n'apparaît que dans les documents où tu l'ouvres, par défaut aux seuls comptes Grist connectés. Tu décides si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat.</p></div></li>
-      <li><span class="n">3</span><div><b>Tes collègues la lancent</b><p>Un formulaire guidé, ce qui sera transmis dit avant l'envoi, puis le résultat mis en forme&nbsp;: statut, texte, liste, lien. La ligne s'ajoute à la table choisie, avec les droits de la personne.</p><div class="shots">
+      <li><span class="n">2</span><div><b>Ouvrir l'action dans un document</b><p>Une action n'apparaît que dans les documents où elle est ouverte, par défaut aux seuls comptes Grist connectés. Il reste à décider si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat.</p></div></li>
+      <li><span class="n">3</span><div><b>Les collègues la lancent</b><p>Un formulaire guidé, ce qui sera transmis dit avant l'envoi, puis le résultat mis en forme&nbsp;: statut, texte, liste, lien. La ligne s'ajoute à la table choisie, avec les droits de la personne.</p><div class="shots">
         <figure class="capture">
           <a href="assets/portail-actions.png" target="_blank" rel="noopener"><img class="shot" src="assets/portail-actions.png" width="1770" height="705" alt="La liste des actions disponibles dans un document Grist&nbsp;: deux cartes, avec leur titre, leur description et ce que chaque action peut faire." loading="lazy" /></a>
           <figcaption>Dans le document, chaque personne voit les actions qui lui sont ouvertes.</figcaption>
@@ -381,8 +381,8 @@ helm install n8n n8n-onyxia/n8n --version 1.2.0 \
     <div class="grid">
       <article class="node-card">
         <h3>Automatiser une chaîne de traitement</h3>
-        <p>Récupérer un fichier chaque nuit, le déposer sur ton S3 SSPCloud, prévenir l'équipe.</p>
-        <p class="note">Le planificateur de n8n tourne dans ton espace, près de tes données.</p>
+        <p>Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l'équipe.</p>
+        <p class="note">Le planificateur de n8n tourne dans l'espace SSPCloud, près des données.</p>
       </article>
       <article class="node-card">
         <h3>Recevoir des webhooks</h3>
@@ -391,12 +391,12 @@ helm install n8n n8n-onyxia/n8n --version 1.2.0 \
       </article>
       <article class="node-card">
         <h3>Prototyper avec un assistant</h3>
-        <p>Tu décris le besoin en langage naturel&nbsp;; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.</p>
+        <p>Le besoin est décrit en langage naturel&nbsp;; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.</p>
         <p class="note">Le serveur MCP connaît le catalogue complet des nœuds n8n.</p>
       </article>
       <article class="node-card">
         <h3>Outiller une équipe qui n'ouvre pas n8n</h3>
-        <p>Analyser une page, résumer un texte, enrichir une liste&nbsp;: tes collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.</p>
+        <p>Analyser une page, résumer un texte, enrichir une liste&nbsp;: des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.</p>
         <p class="note">Le résultat s'ajoute au document partagé, à côté des données de l'équipe.</p>
       </article>
     </div>
@@ -413,10 +413,10 @@ helm install n8n n8n-onyxia/n8n --version 1.2.0 \
   </section>
     <section id="migration">
     <h2><span class="sec-label">Migration</span> Depuis les charts 0.x</h2>
-    <p class="lead">Les charts 0.x installaient n8n 1.x et un chart n8n-mcp séparé. Une seule commande reprend ton instance, avec ses workflows, credentials, webhooks et URL, et la passe sur le chart actuel. Le script refuse de le faire sans que tu le demandes.</p>
+    <p class="lead">Les charts 0.x installaient n8n 1.x et un chart n8n-mcp séparé. Une seule commande reprend l’instance existante, avec ses workflows, credentials, webhooks et URL, et la passe sur le chart actuel. Le script ne le fait que sur demande explicite.</p>
     <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | MIGRATE=true bash</code></pre>
     <ol class="steps">
-      <li><span class="n">1</span><div><b>Sauvegarde</b><p>Archive du volume et clé de chiffrement, dans le dossier courant de ton Jupyter, avant toute modification.</p></div></li>
+      <li><span class="n">1</span><div><b>Sauvegarde</b><p>Archive du volume et clé de chiffrement, dans le dossier courant du Jupyter, avant toute modification.</p></div></li>
       <li><span class="n">2</span><div><b>Passage par la dernière n8n 1.x</b><p>n8n ne migre sa base vers 2.x que depuis la dernière 1.x : un saut direct fait perdre aux workflows leur propriétaire. Le script fait donc l'étape intermédiaire.</p></div></li>
       <li><span class="n">3</span><div><b>Passage au chart actuel</b><p>Même volume, même taille, mêmes hôtes. L'ancienne release n8n-mcp est retirée : le serveur MCP intégré reprend son adresse, avec un nouveau jeton affiché dans les notes.</p></div></li>
       <li><span class="n">4</span><div><b>Enregistrement dans Onyxia</b><p>Le service apparaît dans « Mes services », avec ses notes et ses boutons.</p></div></li>
