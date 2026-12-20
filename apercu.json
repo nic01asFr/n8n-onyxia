@@ -1,0 +1,17 @@
+{
+  "moteur": "1.0.0",
+  "nom": "n8n pour Onyxia",
+  "slug": "n8n-onyxia",
+  "description": {
+    "fr": "Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, serveur MCP et portail de formulaires dans Grist.",
+    "en": "An n8n instance on SSPCloud, ready in two minutes: workflow editor, public webhooks, MCP server and a forms portal in Grist."
+  },
+  "og": "https://nic01asfr.github.io/n8n-onyxia/og.png",
+  "image": {
+    "src": "https://nic01asfr.github.io/n8n-onyxia/assets/portail-editeur.png",
+    "alt": {
+      "fr": "L’éditeur d’action du portail : à gauche la présentation et le formulaire, à droite l’aperçu qui lance le workflow.",
+      "en": "The portal’s action editor: on the left the presentation and the form, on the right the preview that runs the workflow."
+    }
+  }
+}

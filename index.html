@@ -1,445 +1,115 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>n8n pour Onyxia</title>
-  <meta name="description" content="n8n + serveur MCP pour SSPCloud Onyxia : chart Helm aux conventions InseeFrLab, installation en une commande.">
-  <meta property="og:title" content="n8n pour Onyxia" />
-  <meta property="og:description" content="Une instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist." />
-  <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#1b1a23" />
-  <link rel="canonical" href="https://nic01asfr.github.io/n8n-onyxia/" />
-  <link rel="icon" href="assets/n8n.svg" type="image/svg+xml" />
-  <base href="/n8n-onyxia/" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <style>
-    /* Jetons repris de l'éditeur n8n : canevas sombre, nœuds gris bleutés,
-       corail de marque pour l'accent. */
-    :root {
-      --accent: #EA4B71;
-      --accent-soft: rgba(234, 75, 113, 0.14);
-      --bg: #1b1a23;
-      --canvas: #16151c;
-      --grid: #25242e;
-      --node: #2a2934;
-      --node-line: #3b3a47;
-      --ink: #f1f0f5;
-      --soft: #cfcdd8;
-      --muted: #9795a6;
-      --line: #2e2d39;
-      --ok: #4bb98a;
-      /* Vert de Grist, pour ce qui se passe dans le document. */
-      --grist: #16b378;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 15px; line-height: 1.6;
-      color: var(--ink); background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    ::selection { background: var(--accent-soft); }
-    .wrap { width: min(960px, calc(100% - 2.5rem)); margin: 0 auto; }
-
-    .topbar {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 10px 20px; border-bottom: 1px solid var(--line);
-      background: var(--canvas);
-    }
-    .topbar img { width: 22px; height: 22px; }
-    .crumb { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--muted); }
-    .crumb b { color: var(--soft); font-weight: 600; }
-    .status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-
-    header.hero { padding: clamp(2.6rem, 8vw, 4.4rem) 0 1.2rem; }
-    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
-    .brand { font-weight: 700; font-size: clamp(2.2rem, 6.5vw, 3.4rem); letter-spacing: -0.02em; line-height: 1.08; margin: 0 0 0.8rem; }
-    .pitch { font-size: clamp(1rem, 2.2vw, 1.13rem); max-width: 44rem; color: var(--soft); margin: 0 0 1.2rem; }
-    .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.4rem; }
-    .tag { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--node); color: var(--soft); border: 1px solid var(--node-line); }
-    .cta { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.4rem; }
-    .btn { font-weight: 600; font-size: 13.5px; padding: 9px 16px; border-radius: 8px; display: inline-flex; align-items: center; }
-    .btn:hover { text-decoration: none; }
-    .btn.primary { background: var(--accent); color: #fff; }
-    .btn.primary:hover { filter: brightness(1.08); }
-    .btn.ghost { color: var(--soft); border: 1px solid var(--node-line); }
-    .btn.ghost:hover { border-color: var(--accent); color: var(--ink); }
-
-    .code {
-      margin: 0.6rem 0; padding: 12px 14px; overflow-x: auto;
-      background: var(--canvas); border: 1px solid var(--line); border-radius: 8px;
-      font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; color: var(--soft);
-    }
-    .hero .code { max-width: 44rem; border-left: 3px solid var(--accent); }
-
-    .apercu { margin: 1.6rem 0 0; }
-    .canvas {
-      overflow-x: auto; border: 1px solid var(--line); border-radius: 12px;
-      background-color: var(--canvas);
-      background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px);
-      background-size: 20px 20px; padding: 10px;
-    }
-    .canvas svg { display: block; min-width: 640px; width: 100%; height: auto; }
-    .nd { fill: var(--node); stroke: var(--node-line); stroke-width: 1.5; }
-    .nd-accent { stroke: var(--accent); }
-    .nd-grist { stroke: var(--grist); }
-    .ed-t { fill: var(--muted); font: 10.5px "JetBrains Mono", monospace; text-anchor: middle; }
-    .schema { margin: 1.2rem 0 1.2rem; }
-    .apercu figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 12.5px; max-width: 46rem; }
-    .port { fill: var(--muted); }
-    .edge { stroke: var(--muted); stroke-width: 2; fill: none; }
-    .nd-t { fill: var(--ink); font: 600 13px "Open Sans", sans-serif; }
-    .nd-s { fill: var(--muted); font: 11px "JetBrains Mono", monospace; }
-
-    main section, main aside { margin: 2.6rem 0; }
-    h2 { font-size: 17px; font-weight: 700; margin: 0 0 1rem; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    h2 .sec-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--accent); }
-    h3 { font-size: 14.5px; font-weight: 700; margin: 0 0 0.4rem; }
-    .lead, .accroche { max-width: 46rem; color: var(--soft); }
-
-    .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 1.2rem; }
-    .chiffres div { padding: 14px 15px; background: var(--node); border: 1px solid var(--node-line); border-radius: 10px; }
-    .chiffres strong { font-family: "JetBrains Mono", monospace; font-size: 1.45rem; display: block; color: var(--ink); }
-    .chiffres span { color: var(--muted); font-size: 12.5px; }
-
-    .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-    .points li { padding: 13px 15px; background: var(--node); border: 1px solid var(--node-line); border-radius: 10px; color: var(--soft); }
-    .points b { display: block; color: var(--ink); margin-bottom: 0.15rem; }
-
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .node-card {
-      position: relative; padding: 15px 16px; min-width: 0;
-      background: var(--node); border: 1px solid var(--node-line); border-radius: 10px;
-    }
-    .node-card::before {
-      content: ""; position: absolute; left: -6px; top: 22px;
-      width: 10px; height: 10px; border-radius: 50%; background: var(--muted);
-    }
-    .node-card p { margin: 0; color: var(--soft); font-size: 13.8px; }
-    .node-card p + p, .node-card .code + p { margin-top: 0.6rem; }
-    .note { color: var(--muted) !important; font-size: 12.5px !important; margin-top: 0.6rem !important; }
-
-    .steps { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 10px; }
-    .steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.8rem; padding: 12px 14px; background: var(--node); border: 1px solid var(--node-line); border-radius: 10px; }
-    .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 12px; align-items: start; margin-top: 0.8rem; }
-    .capture { margin: 0; min-width: 0; }
-    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--node-line); border-radius: 10px; background: var(--canvas); }
-    .capture figcaption { margin-top: 0.4rem; color: var(--muted); font-size: 12.5px; }
-    .steps .n { font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--accent); }
-    .steps p { margin: 0.2rem 0 0; color: var(--muted); font-size: 13.5px; }
-
-    .encart { padding: 16px 18px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; }
-    .encart h2 { margin-bottom: 0.5rem; }
-    .encart p { color: var(--soft); margin: 0 0 0.8rem; }
-
-    .journal { border-left: 2px solid var(--line); padding-left: 1.1rem; }
-    .journal div { margin-bottom: 1rem; }
-    .journal b { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--accent); }
-    .journal p { margin: 0.2rem 0 0; color: var(--muted); font-size: 13.5px; }
-
-    footer { margin: 3rem auto 2rem; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
-    @media (prefers-reduced-motion: no-preference) {
-      .hero .brand, .hero .pitch, .hero .cta, .apercu { animation: rise 0.5s ease both; }
-      .hero .pitch { animation-delay: 0.05s; }
-      .hero .cta { animation-delay: 0.1s; }
-      .apercu { animation-delay: 0.15s; }
-      @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    }
-  </style>
-<meta property="og:url" content="https://nic01asfr.github.io/n8n-onyxia/">
-<link rel="alternate" type="text/markdown" href="https://nic01asfr.github.io/n8n-onyxia/llms.txt">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"n8n-onyxia","description":"n8n + serveur MCP pour SSPCloud Onyxia : chart Helm aux conventions InseeFrLab, installation en une commande.","url":"https://nic01asfr.github.io/n8n-onyxia/","applicationCategory":"DeveloperApplication","codeRepository":"https://github.com/nic01asFr/n8n-onyxia","inLanguage":"fr","isPartOf":{"@type":"WebSite","name":"nic01asFr","url":"https://nic01asfr.github.io/"}}</script>
-</head>
-<body>
-  <div class="topbar">
-    <img src="assets/n8n.svg" alt="" />
-    <span class="crumb"><b>n8n pour Onyxia</b> · chart 1.2.0</span>
-    <span class="status"><span class="dot" aria-hidden="true"></span> SSPCloud · Onyxia · open source</span>
-  </div>
-  <header class="hero">
-    <div class="wrap">
-      <p class="eyebrow">Service Onyxia</p>
-      <h1 class="brand">n8n pour Onyxia</h1>
-      <p class="pitch">Une instance n8n sur SSPCloud, prête en deux minutes&nbsp;: éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.</p>
-      <div class="tags"><span class="tag">n8n</span><span class="tag">MCP</span><span class="tag">Grist</span><span class="tag">Onyxia</span><span class="tag">SSPCloud</span><span class="tag">Helm</span></div>
-      <div class="cta">
-        <a class="btn primary" href="#installer">Installer</a>
-        <a class="btn ghost" href="https://github.com/nic01asFr/n8n-onyxia">Code source</a>
-      </div>
-      <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash</code></pre>
-      <figure id="apercu" class="apercu" aria-label="Exemple de workflow n8n">
-    <div class="canvas">
-      <svg viewBox="0 0 712 112" role="img">
-        <title>Webhook, puis Code, puis HTTP Request, piloté par un assistant MCP</title>
-        <path d="M156 56 C 176 56, 176 56, 196 56" class="edge"/><path d="M336 56 C 356 56, 356 56, 376 56" class="edge"/><path d="M516 56 C 536 56, 536 56, 556 56" class="edge"/>
-      <g transform="translate(16 20)">
-        <rect width="140" height="72" rx="10" class="nd"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Webhook</text>
-        <text x="16" y="52" class="nd-s">POST /webhook</text>
-      </g>
-      <g transform="translate(196 20)">
-        <rect width="140" height="72" rx="10" class="nd"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Code</text>
-        <text x="16" y="52" class="nd-s">transformer</text>
-      </g>
-      <g transform="translate(376 20)">
-        <rect width="140" height="72" rx="10" class="nd"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">HTTP Request</text>
-        <text x="16" y="52" class="nd-s">API externe</text>
-      </g>
-      <g transform="translate(556 20)">
-        <rect width="140" height="72" rx="10" class="nd nd-accent"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Assistant MCP</text>
-        <text x="16" y="52" class="nd-s">Claude, Cursor</text>
-      </g>
-      </svg>
-    </div>
-  </figure>
-    </div>
-  </header>
-  <main class="wrap">
-    <section id="produit">
-      <p class="accroche">n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n'importe quel service Onyxia&nbsp;: URL publique, mot de passe affiché dans «&nbsp;Mes services&nbsp;», données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.</p>
-      <div class="chiffres">
-      <div><strong>2.38.6</strong><span>version de n8n</span></div>
-      <div><strong>2.84.0</strong><span>version du serveur MCP</span></div>
-      <div><strong>0</strong><span>droit Kubernetes demandé par le pod</span></div>
-      <div><strong>1</strong><span>commande pour tout installer</span></div>
-    </div>
-    </section>
-    <section id="promesse">
-      <h2><span class="sec-label">Promesse</span> Ce que ça change</h2>
-      <ul class="points">
-      <li><b>Un service Onyxia comme les autres</b> Formulaire, bouton «&nbsp;Ouvrir&nbsp;», mot de passe à copier, mise en veille&nbsp;: le chart suit les conventions des catalogues officiels InseeFrLab.</li>
-      <li><b>Rien d'ouvert par défaut</b> Le compte owner existe dès le démarrage, le serveur MCP exige un jeton Bearer, et la clé API qu'il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité.</li>
-      <li><b>Les données restent dans l'espace</b> Workflows, credentials chiffrées et base SQLite vivent sur un volume du namespace. PostgreSQL Onyxia en option.</li>
-    </ul>
-    </section>
-    <section id="fonctionnalites">
-    <h2><span class="sec-label">Capacités</span> Ce qu’il permet</h2>
-    <div class="grid">
-      <article class="node-card">
-        <h3>Plus de 400 intégrations</h3>
-        <p>API REST, bases de données, S3, messageries, LLM&nbsp;: chaque nœud se configure dans l'éditeur, les credentials sont chiffrées. Le nœud Code accepte JavaScript et Python.</p>
-        <p class="note">Pour qui&nbsp;: toute personne qui enchaîne des outils à la main.</p>
-      </article>
-      <article class="node-card">
-        <h3>Workflows pilotés par un assistant</h3>
-        <p>Rechercher un nœud, valider un workflow, le créer, le mettre à jour, lire ses exécutions&nbsp;: le serveur n8n-mcp expose ces outils au protocole MCP.</p>
-        <p class="note">Pour qui&nbsp;: les utilisateurs de Claude Code, Claude Desktop ou Cursor.</p>
-      </article>
-      <article class="node-card">
-        <h3>Workflows en formulaires dans Grist</h3>
-        <p>Choisir des workflows, dessiner leur formulaire dans un éditeur visuel&nbsp;: des collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.</p>
-        <p class="note">Pour qui&nbsp;: les équipes qui partagent un traitement avec des personnes qui n'ouvrent pas n8n.</p>
-      </article>
-      <article class="node-card">
-        <h3>PostgreSQL Onyxia découvert automatiquement</h3>
-        <p>Une case à cocher&nbsp;: si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.</p>
-        <p class="note">Pour qui&nbsp;: les équipes qui partagent une instance.</p>
-      </article>
-      <article class="node-card">
-        <h3>Accès restreint en option</h3>
-        <p>Liste d'IP autorisées et politique réseau, reprises des réglages de la région Onyxia.</p>
-        <p class="note">Pour qui&nbsp;: les instances qui traitent des données sensibles.</p>
-      </article>
-    </div>
-  </section>
-    <section id="parcours">
-    <h2><span class="sec-label">Parcours</span> Le parcours</h2>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Lancer le service</b><p>Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, l'email et un mot de passe à usage unique.</p></div></li>
-      <li><span class="n">2</span><div><b>Le pod se prépare seul</b><p>Un conteneur annexe crée le compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé.</p></div></li>
-      <li><span class="n">3</span><div><b>Ouvrir l'éditeur</b><p>Le bouton «&nbsp;Ouvrir&nbsp;» d'Onyxia mène à n8n&nbsp;; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie.</p></div></li>
-      <li><span class="n">4</span><div><b>Brancher un assistant</b><p>Les notes donnent l'adresse MCP, le jeton et la commande «&nbsp;claude mcp add&nbsp;» prête à coller. Un workflow décrit en langage courant, l'assistant le construit dans l'instance.</p></div></li>
-    </ol>
-  </section>
-    <section id="installer">
-    <h2><span class="sec-label">Installer</span> Trois façons de lancer n8n</h2>
-    <div class="grid">
-      <article class="node-card">
-        <h3>Terminal Jupyter</h3>
-        <p>Lance un service Jupyter avec le rôle Kubernetes <b>Edit</b>, puis :</p>
-        <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash</code></pre>
-        <p class="note">Hôtes, mot de passe et enregistrement dans « Mes services » sont faits automatiquement.</p>
-      </article>
-      <article class="node-card">
-        <h3>Catalogue Onyxia</h3>
-        <p>Une fois ce dépôt référencé comme catalogue par les administrateurs de la plateforme, n8n se lance depuis le formulaire, comme les services officiels.</p>
-        <pre class="code"><code>https://nic01asfr.github.io/n8n-onyxia/index.yaml</code></pre>
-        <p class="note">Adresse du dépôt Helm à déclarer côté Onyxia.</p>
-      </article>
-      <article class="node-card">
-        <h3>Helm</h3>
-        <p>Pour régler chaque valeur à la main :</p>
-        <pre class="code"><code>helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia
-helm install n8n n8n-onyxia/n8n --version 1.2.0 \
+<!doctype html>
+<html lang="fr" data-pack="maison"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>n8n pour Onyxia : workflows et serveur MCP sur SSPCloud</title><meta name="description" content="Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, serveur MCP et portail de formulaires dans Grist.">
+<link rel="canonical" href="https://nic01asfr.github.io/n8n-onyxia/"><link rel="alternate" hreflang="fr" href="https://nic01asfr.github.io/n8n-onyxia/"><link rel="alternate" hreflang="en" href="https://nic01asfr.github.io/n8n-onyxia/en/"><link rel="alternate" hreflang="x-default" href="https://nic01asfr.github.io/n8n-onyxia/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="nic01asFr"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="n8n pour Onyxia : workflows et serveur MCP sur SSPCloud"><meta property="og:description" content="Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, serveur MCP et portail de formulaires dans Grist."><meta property="og:url" content="https://nic01asfr.github.io/n8n-onyxia/">
+<meta property="og:image" content="https://nic01asfr.github.io/n8n-onyxia/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="n8n pour Onyxia"><meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark"><link rel="alternate" type="text/plain" href="https://nic01asfr.github.io/n8n-onyxia/llms.txt" title="llms.txt">
+<link rel="preload" href="maison/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="maison/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="maison/maison.css"><style>
+:root{--v-douce:var(--kit-surface-2);--marque-principale:#3E5DE7;--fs-affiche:40px;--v-page:72rem;--v-lecture:42rem;color-scheme:light dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--kit-fond);color:var(--kit-texte);font-family:var(--ff-texte);font-size:var(--fs-2);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--ff-titre);line-height:1.2;margin:0;text-wrap:balance;color:var(--kit-texte)}
+a{color:var(--kit-accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--trait-focus) solid var(--kit-focus);outline-offset:2px;box-shadow:0 0 0 var(--trait-epais) var(--kit-fond)}
+.v-aller{position:absolute;left:-999px;top:8px;z-index:9;background:var(--kit-action);color:var(--kit-action-texte);padding:0 var(--espace-4);min-height:44px;display:inline-flex;align-items:center;border-radius:var(--rayon-moyen)}.v-aller:focus{left:8px}
+.v-l{max-width:var(--v-page);margin:0 auto;padding:0 var(--espace-5)}
+.v-entete{position:sticky;top:0;z-index:5;background:var(--kit-fond);border-bottom:1px solid var(--kit-bord)}
+.v-entete .v-l{display:flex;align-items:center;gap:var(--espace-3);min-height:64px;flex-wrap:wrap}
+.v-marque{display:inline-flex;align-items:center;gap:var(--espace-2);min-height:44px;font-family:var(--ff-titre);font-weight:700;font-size:var(--fs-3);color:var(--kit-texte);text-decoration:none}
+.v-nom{display:inline-flex;align-items:center;gap:var(--espace-2);padding-left:var(--espace-3);border-left:1px solid var(--kit-bord);font-family:var(--ff-titre);font-weight:700;font-size:var(--fs-3)}
+.v-nom .v-tk{border:0;padding:0;background:none;color:var(--kit-texte-2)}
+.v-menu{display:flex;gap:var(--espace-1);margin-left:auto;flex-wrap:wrap;align-items:center}
+.v-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--espace-3);color:var(--kit-texte-2);text-decoration:none;font-size:var(--fs-1);font-weight:700;border-radius:var(--rayon-moyen)}
+.v-menu a:hover{color:var(--kit-texte);background:var(--v-douce)}
+.v-langue{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--espace-3);border:1px solid var(--kit-bord);border-radius:var(--rayon-moyen);color:var(--kit-texte);text-decoration:none;font-size:var(--fs-1);font-weight:700}.v-langue:hover{border-color:var(--kit-accent)}
+.v-heros{padding:clamp(40px,7vw,88px) 0 var(--espace-6)}
+.v-heros .v-l{display:grid;gap:var(--espace-6);align-items:center}
+.v-heros.v-avec-image .v-l{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.v-sur{font-size:var(--fs-1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--kit-accent);margin:0 0 var(--espace-4)}
+.v-heros h1{font-size:var(--fs-affiche);letter-spacing:-.02em;line-height:1.1;margin:0 0 var(--espace-4)}
+.v-chapo{font-size:var(--fs-3);line-height:1.5;color:var(--kit-texte-2);max-width:var(--v-lecture);margin:0}
+.v-tks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--espace-4)}
+.v-tk{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-1);font-weight:700;line-height:1;padding:5px 10px 5px 8px;border:1px solid var(--kit-bord);border-radius:var(--rayon-pastille);color:var(--kit-texte-2);background:var(--kit-surface)}
+.v-tk svg{flex:none}
+.v-actions{display:flex;flex-wrap:wrap;gap:var(--espace-3);margin:var(--espace-5) 0 0}
+.v-b1,.v-b2{display:inline-flex;align-items:center;gap:var(--espace-2);min-height:44px;padding:0 var(--espace-5);border-radius:var(--rayon-moyen);font-weight:700;text-decoration:none;border:1.5px solid transparent}
+.v-b1{background:var(--kit-action);color:var(--kit-action-texte);border-color:var(--kit-action)}.v-b1:hover{background:var(--kit-action-survol);border-color:var(--kit-action-survol)}
+.v-b2{background:var(--kit-surface);color:var(--kit-texte);border-color:var(--kit-bord-champ)}.v-b2:hover{border-color:var(--kit-accent)}
+.v-image{margin:0}.v-image img,.v-galerie img{display:block;width:100%;height:auto;border:1px solid var(--kit-bord);border-radius:var(--rayon-grand)}
+.v-image img{box-shadow:0 12px 32px var(--kit-ombre);width:auto;max-width:100%;max-height:640px;margin:0 auto}
+.v-image figcaption,.v-galerie figcaption{font-size:var(--fs-1);color:var(--kit-texte-2);margin-top:var(--espace-2)}
+.v-sec{border-top:1px solid var(--kit-bord);padding:var(--espace-6) 0 48px}
+.v-sec h2{font-size:var(--fs-5);letter-spacing:-.01em;margin:0 0 var(--espace-4);max-width:32ch}
+.v-sec h3{font-size:var(--fs-3);margin:0 0 var(--espace-2)}
+.v-sec .v-rub{font-size:var(--fs-1);font-weight:700;color:var(--kit-accent);margin:0 0 var(--espace-2)}
+.v-p{max-width:var(--v-lecture);margin:0 0 var(--espace-3)}
+.v-cartes{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-top:var(--espace-5)}
+.v-carte{background:var(--kit-surface);border:1px solid var(--kit-bord);border-radius:var(--rayon-grand);padding:var(--espace-5)}
+.v-carte p{margin:0;color:var(--kit-texte-2)}.v-carte img{display:block;width:100%;height:auto;border-radius:var(--rayon-moyen);border:1px solid var(--kit-bord);margin-bottom:var(--espace-3)}
+.v-points{list-style:none;margin:var(--espace-4) 0 0;padding:0;display:grid;gap:var(--espace-3);max-width:48rem}
+.v-points li{position:relative;padding-left:28px}.v-points li::before{content:"";position:absolute;left:3px;top:.45em;width:13px;height:7px;border-left:2.5px solid var(--kit-accent);border-bottom:2.5px solid var(--kit-accent);transform:rotate(-45deg)}
+.v-points strong{display:block}.v-points span{color:var(--kit-texte-2)}
+.v-etapes{list-style:none;counter-reset:e;margin:var(--espace-4) 0 0;padding:0;display:grid;gap:var(--espace-3);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.v-etapes li{counter-increment:e;position:relative;background:var(--kit-surface);border:1px solid var(--kit-bord);border-radius:var(--rayon-grand);padding:56px var(--espace-4) var(--espace-4)}
+.v-etapes li::before{content:counter(e);position:absolute;left:var(--espace-4);top:var(--espace-4);width:28px;height:28px;border-radius:var(--rayon-pastille);display:grid;place-items:center;background:var(--kit-action);color:var(--kit-action-texte);font-weight:700;font-size:var(--fs-1)}
+.v-etapes strong{display:block;margin-bottom:var(--espace-1)}.v-etapes span{color:var(--kit-texte-2)}
+.v-chiffres{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:var(--espace-4)}
+.v-chiffre{border-left:4px solid var(--kit-accent);padding:var(--espace-2) var(--espace-4)}
+.v-chiffre b{display:block;font-family:var(--ff-titre);font-size:var(--fs-5);line-height:1.1;font-variant-numeric:tabular-nums}.v-chiffre span{color:var(--kit-texte-2);font-size:var(--fs-1)}
+.v-tableau{overflow-x:auto;margin-top:var(--espace-4)}.v-tableau table{border-collapse:collapse;min-width:520px;font-size:var(--fs-1)}
+.v-tableau th,.v-tableau td{text-align:left;vertical-align:top;padding:var(--espace-2) var(--espace-3);border-bottom:1px solid var(--kit-bord)}.v-tableau thead th{background:var(--v-douce)}
+.v-galerie img{width:auto;max-width:100%;max-height:70vh}
+.v-galerie{display:grid;gap:var(--espace-4);grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));margin-top:var(--espace-4)}.v-galerie figure{margin:0}
+.v-code{margin-top:var(--espace-4)}.v-code p{margin:0 0 var(--espace-1);font-weight:700;font-size:var(--fs-1)}
+.v-code pre{margin:0 0 var(--espace-3);background:var(--v-douce);border:1px solid var(--kit-bord);border-radius:var(--rayon-moyen);padding:var(--espace-3) var(--espace-4);overflow-x:auto;font-size:var(--fs-1);line-height:1.5}
+code,pre{font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace}
+.v-faq{margin-top:var(--espace-3);max-width:48rem}.v-faq details{border-bottom:1px solid var(--kit-bord)}
+.v-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--espace-4);min-height:44px;padding:var(--espace-3) 0;font-weight:700}
+.v-faq summary::-webkit-details-marker{display:none}.v-faq summary::after{content:"+";color:var(--kit-accent);font-size:1.3em;line-height:1}.v-faq details[open] summary::after{content:"\2013"}
+.v-faq p{margin:0 0 var(--espace-4);color:var(--kit-texte-2)}
+.v-liens{display:flex;flex-wrap:wrap;gap:var(--espace-3);margin-top:var(--espace-4)}
+.v-journal{list-style:none;margin:var(--espace-3) 0 0;padding:0;max-width:48rem}.v-journal li{display:grid;grid-template-columns:7.5rem 1fr;gap:var(--espace-4);padding:var(--espace-3) 0;border-bottom:1px solid var(--kit-bord)}
+.v-journal time{color:var(--kit-texte-2);font-weight:700;font-size:var(--fs-1);font-variant-numeric:tabular-nums;padding-top:2px}
+.v-demarrer{background:var(--v-douce)}
+.v-savoir .v-points li::before{border:0;width:10px;height:10px;top:.5em;border-radius:var(--rayon-petit);background:var(--kit-attention);transform:none}
+.v-pied{border-top:1px solid var(--kit-bord);background:var(--kit-surface);padding:var(--espace-6) 0 56px;font-size:var(--fs-1);color:var(--kit-texte-2)}
+.v-pied .v-l{display:grid;gap:var(--espace-5);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.v-pied h2{font-size:var(--fs-2);margin:0 0 var(--espace-2)}.v-pied p{margin:0 0 var(--espace-2)}.v-pied a{color:var(--kit-texte)}
+.v-ext{display:inline-block;vertical-align:-2px;margin-left:2px}
+.v-masque{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:900px){.v-heros.v-avec-image .v-l{grid-template-columns:1fr}}
+@media(max-width:640px){.v-entete .v-l{gap:0 var(--espace-3);padding-top:var(--espace-1)}.v-langue{margin-left:auto}.v-menu{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto}.v-menu a{padding:0 var(--espace-2);white-space:nowrap}.v-nom .v-tk{display:none}.v-l{padding:0 var(--espace-4)}.v-heros h1{font-size:32px}.v-journal li{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:root{--marque-coin:#FA94AD}:root[data-pack="maison"]:not([data-mode]),:root[data-pack="maison"][data-mode="clair"]{--kit-fond:#FEF9F4;--kit-surface:#FFFFFF;--kit-surface-2:#FEE8EC;--kit-accent-fond:#FEE8EC;--kit-texte:#1C140B;--kit-texte-2:#665C51;--kit-bord:#E1D7CE;--kit-bord-champ:#8C857D;--kit-accent:#AC4E68;--kit-action:#D4728B;--kit-action-texte:#110C0D;--kit-action-survol:#E9849D;--kit-action-actif:#E9849D;--v-douce:#F6EFE6}@media (prefers-color-scheme: dark){:root[data-pack="maison"]:not([data-mode]){--kit-fond:#130E09;--kit-surface:#1E1812;--kit-surface-2:#411B25;--kit-accent-fond:#411B25;--kit-texte:#F5EDE5;--kit-texte-2:#B7B0A8;--kit-bord:#3E372F;--kit-bord-champ:#777069;--kit-accent:#FA94AD;--kit-action:#FA94AD;--kit-action-texte:#110C0D;--kit-action-survol:#FDB2C3;--kit-action-actif:#FDB2C3;--v-douce:#27221C}}:root[data-pack="maison"][data-mode="sombre"]{--kit-fond:#130E09;--kit-surface:#1E1812;--kit-surface-2:#411B25;--kit-accent-fond:#411B25;--kit-texte:#F5EDE5;--kit-texte-2:#B7B0A8;--kit-bord:#3E372F;--kit-bord-champ:#777069;--kit-accent:#FA94AD;--kit-action:#FA94AD;--kit-action-texte:#110C0D;--kit-action-survol:#FDB2C3;--kit-action-actif:#FDB2C3;--v-douce:#27221C}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"n8n pour Onyxia","description":"Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, serveur MCP et portail de formulaires dans Grist.","url":"https://nic01asfr.github.io/n8n-onyxia/","inLanguage":"fr","applicationCategory":"DeveloperApplication","operatingSystem":"Linux","license":"MIT","codeRepository":"https://github.com/nic01asFr/n8n-onyxia","image":"https://nic01asfr.github.io/n8n-onyxia/og.png","isPartOf":{"@type":"WebSite","name":"nic01asFr","url":"https://nic01asfr.github.io/"},"author":{"@type":"Person","name":"Nicolas","url":"https://github.com/nic01asFr"}}]}</script></head>
+<body><a class="v-aller" href="#contenu">Aller au contenu</a>
+<header class="v-entete"><div class="v-l"><a class="v-marque" href="https://nic01asfr.github.io/" title="Tous les projets de nic01asFr"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="1.5" fill="var(--marque-coin)"/><rect x="11" y="1" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="1" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)"/><rect x="11" y="11" width="8" height="8" rx="1.5" fill="var(--marque-principale)" opacity=".55"/></svg><span>nic01asFr</span></a><span class="v-nom">n8n pour Onyxia<span class="v-tk" title="SSPCloud"><svg viewBox="33 19 375 254" width="16" height="16" aria-hidden="true"><g fill="currentColor"> <g> <path d="M232.743 88.7774L266.693 122.898C277.502 133.761 295.018 133.761 305.812 122.898L339.762 88.7774L286.253 35L232.743 88.7774Z" /> <path d="M106.253 88.7774L140.204 122.898C151.012 133.761 168.528 133.761 179.322 122.898L213.273 88.7774L159.763 35L106.253 88.7774Z" /> </g> <g> <path d="M43 152.331L76.9508 186.452C87.7594 197.314 105.275 197.314 116.069 186.452L150.02 152.331L96.5099 98.5537L43 152.331Z" /> <path d="M169.49 152.331L203.441 186.452C214.25 197.314 231.765 197.314 242.559 186.452L276.51 152.331L223 98.5537L169.49 152.331Z" /> <path d="M349.49 98.5537L295.98 152.331L329.931 186.452C340.74 197.314 358.256 197.314 369.049 186.452L403 152.331L349.49 98.5537Z" /> </g> <g> <path d="M106.253 215.9L140.204 250.02C151.012 260.883 168.528 260.883 179.322 250.02L213.273 215.9L159.763 162.123L106.253 215.9Z" /> <path d="M232.743 215.9L266.693 250.02C277.502 260.883 295.018 260.883 305.812 250.02L339.762 215.9L286.253 162.123L232.743 215.9Z" /> </g> </g></svg><span class="v-masque">SSPCloud</span></span><span class="v-tk" title="n8n"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6"/></svg><span class="v-masque">n8n</span></span><span class="v-tk" title="MCP"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></svg><span class="v-masque">MCP</span></span></span>
+<nav class="v-menu" aria-label="Navigation de la page"><a href="#s-promesse-0">Ce que ça change</a><a href="#s-capacites-1">Ce qu’il permet</a><a href="#s-apercu-2">À quoi ça ressemble</a><a href="#s-demarrer-3">Démarrer</a><a href="#s-parcours-4">Le parcours</a></nav><a class="v-langue" href="en/" hreflang="en" lang="en">English</a></div></header>
+<main id="contenu">
+<section class="v-heros v-avec-image"><div class="v-l"><div><p class="v-sur">Service MCP</p><h1>Une instance n8n sur SSPCloud, prête en deux minutes</h1><p class="v-tks"><span class="v-tk" title="SSPCloud"><svg viewBox="33 19 375 254" width="16" height="16" aria-hidden="true"><g fill="currentColor"> <g> <path d="M232.743 88.7774L266.693 122.898C277.502 133.761 295.018 133.761 305.812 122.898L339.762 88.7774L286.253 35L232.743 88.7774Z" /> <path d="M106.253 88.7774L140.204 122.898C151.012 133.761 168.528 133.761 179.322 122.898L213.273 88.7774L159.763 35L106.253 88.7774Z" /> </g> <g> <path d="M43 152.331L76.9508 186.452C87.7594 197.314 105.275 197.314 116.069 186.452L150.02 152.331L96.5099 98.5537L43 152.331Z" /> <path d="M169.49 152.331L203.441 186.452C214.25 197.314 231.765 197.314 242.559 186.452L276.51 152.331L223 98.5537L169.49 152.331Z" /> <path d="M349.49 98.5537L295.98 152.331L329.931 186.452C340.74 197.314 358.256 197.314 369.049 186.452L403 152.331L349.49 98.5537Z" /> </g> <g> <path d="M106.253 215.9L140.204 250.02C151.012 260.883 168.528 260.883 179.322 250.02L213.273 215.9L159.763 162.123L106.253 215.9Z" /> <path d="M232.743 215.9L266.693 250.02C277.502 260.883 295.018 260.883 305.812 250.02L339.762 215.9L286.253 162.123L232.743 215.9Z" /> </g> </g></svg>SSPCloud</span><span class="v-tk" title="n8n"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.8 16.8c.45 0 .6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4H9c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6s.6-.15.6-.6V15c0-1.8.6-2.4 2.4-2.4h1.2c.45 0 .6-.15.6-.6s-.15-.6-.6-.6h-1.2c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H15c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H7.8c-1.8 0-2.4-.6-2.4-2.4V7.8c0-.45-.15-.6-.6-.6s-.6.15-.6.6V9c0 1.8-.6 2.4-2.4 2.4H.6c-.45 0-.6.15-.6.6s.15.6.6.6h1.2c1.8 0 2.4.6 2.4 2.4v1.2c0 .45.15.6.6.6"/></svg>n8n</span><span class="v-tk" title="MCP"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></svg>MCP</span></p><p class="v-chapo">Éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.</p>
+<p class="v-actions"><a class="v-b1" href="#s-demarrer-3">Démarrer</a><a class="v-b2" href="https://github.com/nic01asFr/n8n-onyxia">Code source<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a></p></div><figure class="v-image"><img src="assets/portail-editeur.png" alt="L’éditeur d’action du portail : à gauche la présentation et le formulaire, à droite l’aperçu qui lance le workflow." decoding="async" width="1770" height="1140"></figure></div></section>
+<section class="v-sec v-promesse" id="s-promesse-0" aria-labelledby="s-promesse-0-t"><div class="v-l"><p class="v-rub">Ce que ça change</p><h2 id="s-promesse-0-t">n8n comme un service Onyxia ordinaire</h2><p class="v-p">n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n’importe quel service Onyxia : adresse publique, mot de passe affiché dans « Mes services », données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.</p><p class="v-p">Lancer l’image n8n seule ne suffit pas sur SSPCloud : l’écran de création du compte administrateur reste ouvert au premier visiteur, et un mot de passe rangé dans un Secret Kubernetes est introuvable depuis l’interface. Ce chart règle les deux sans droit supplémentaire.</p><ul class="v-points"><li><strong>Un service Onyxia comme les autres</strong><span>Formulaire, bouton « Ouvrir », mot de passe à copier, mise en veille : le chart suit les conventions des catalogues officiels InseeFrLab.</span></li><li><strong>Rien d’ouvert par défaut</strong><span>Le compte propriétaire existe dès le démarrage, le serveur MCP exige un jeton porteur, et la clé API qu’il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité.</span></li><li><strong>Les données restent dans l’espace</strong><span>Workflows, identifiants chiffrés et base SQLite vivent sur un volume du namespace ; PostgreSQL Onyxia en option.</span></li></ul></div></section>
+<section class="v-sec v-capacites" id="s-capacites-1" aria-labelledby="s-capacites-1-t"><div class="v-l"><h2 id="s-capacites-1-t">Ce qu’il permet</h2><div class="v-cartes"><article class="v-carte"><h3>Plus de 400 intégrations</h3><p>API REST, bases de données, S3, messageries, modèles de langage : chaque nœud se règle dans l’éditeur, les identifiants sont chiffrés. Le nœud Code accepte JavaScript et Python.</p></article><article class="v-carte"><h3>Des workflows construits par un assistant</h3><p>Chercher un nœud, valider un workflow, le créer, le mettre à jour, lire ses exécutions : le serveur n8n-mcp expose ces outils au protocole MCP, pour Claude Code, Claude Desktop ou Cursor.</p></article><article class="v-carte"><h3>Des workflows en formulaires dans Grist</h3><p>Choisir des workflows et dessiner leur formulaire dans un éditeur visuel : des collègues les lancent depuis un document Grist, et le résultat s’enregistre dans une table.</p></article><article class="v-carte"><h3>PostgreSQL Onyxia découvert</h3><p>Une case à cocher : si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.</p></article><article class="v-carte"><h3>Accès restreint en option</h3><p>Liste d’adresses IP autorisées et politique réseau, reprises des réglages de la région Onyxia.</p></article></div></div></section>
+<section class="v-sec v-apercu" id="s-apercu-2" aria-labelledby="s-apercu-2-t"><div class="v-l"><p class="v-rub">À quoi ça ressemble</p><h2 id="s-apercu-2-t">Des workflows en formulaires dans Grist</h2><p class="v-p">Un workflow rend service à qui sait l’ouvrir. Le portail d’actions le met à la portée de collègues : les workflows choisis reçoivent un formulaire et se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.</p><ul class="v-points"><li><strong>Seule porte vers le workflow</strong><span>Le webhook exige un secret que seul le portail détient : un appel direct est refusé.</span></li><li><strong>Identité confirmée par Grist</strong><span>Avant tout lancement, le portail fait vérifier par Grist le jeton de la personne et le document d’où elle agit.</span></li><li><strong>Les droits du demandeur, pas ceux de l’auteur du workflow</strong><span>Le workflow reçoit un jeton du demandeur, valable quelques minutes et pour ce seul document.</span></li></ul><div class="v-galerie"><figure><img src="assets/portail-editeur.png" alt="L’éditeur d’action du portail : à gauche la présentation et le formulaire, à droite l’aperçu qui lance le workflow." loading="lazy" decoding="async"><figcaption>L’éditeur : le formulaire se règle à gauche, l’aperçu à droite lance vraiment le workflow.</figcaption></figure><figure><img src="assets/portail-actions.png" alt="La liste des actions disponibles dans un document Grist : deux cartes, avec leur titre, leur description et ce que chaque action peut faire." loading="lazy" decoding="async"><figcaption>Dans le document, chaque personne voit les actions qui lui sont ouvertes.</figcaption></figure><figure><img src="assets/portail-resultat.png" alt="Le résultat d’une action : statut Réussi, résumé mis en forme, liste de sources, et la confirmation que le résultat est enregistré dans la table du document." loading="lazy" decoding="async"><figcaption>Le résultat s’affiche mis en forme, puis s’enregistre dans la table du document.</figcaption></figure></div></div></section>
+<section class="v-sec v-demarrer" id="s-demarrer-3" aria-labelledby="s-demarrer-3-t"><div class="v-l"><h2 id="s-demarrer-3-t">Démarrer</h2><p class="v-p">Depuis un terminal Jupyter SSPCloud lancé avec le rôle Kubernetes Edit, une commande installe le chart et l’enregistre dans « Mes services ». Le script calcule les adresses, génère le mot de passe du propriétaire et refuse d’installer un chart plus ancien que celui en place. Variables utiles : OWNER_EMAIL, RELEASE, CHART_VERSION, SKIP_MCP=true, PORTAL=true.</p><div class="v-code"><p>Installer depuis un terminal Jupyter</p><pre><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash</code></pre><p>Ou avec Helm</p><pre><code>helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia
+helm install n8n n8n-onyxia/n8n \
   --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \
   --set mcp.hostname=user-IDEP-n8n-mcp.user.lab.sspcloud.fr \
   --set ingress.ingressClassName=onyxia \
-  --set security.email=toi@exemple.fr \
-  --set security.password=N8n-motdepasse</code></pre>
-      </article>
-    </div>
-  </section>
-    <section id="mcp">
-    <h2><span class="sec-label">Assistant</span> Brancher Claude sur n8n</h2>
-    <p class="lead">Les notes du service donnent l'adresse et le jeton exacts. Avec Claude Code :</p>
-    <pre class="code"><code>claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \
-  --header &quot;Authorization: Bearer &lt;jeton affiché dans les notes&gt;&quot;</code></pre>
-    <p class="lead">Puis demande par exemple : « Crée un workflow qui récupère chaque matin le flux RSS de l'Insee et me l'envoie par mail. »</p>
-  </section>
-    <section id="portail">
-    <h2><span class="sec-label">Portail</span> Des workflows en formulaires dans Grist</h2>
-    <p class="lead">Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de collègues&nbsp;: on choisit les workflows, on dessine leur formulaire, et ils se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.</p>
-    <figure class="apercu schema">
-      <div class="canvas">
-        <svg viewBox="0 0 784 128" role="img" aria-label="Le portail est la seule porte&nbsp;: il fait vérifier la personne par Grist, appelle le webhook avec son secret, et le résultat est rangé dans le document avec les droits du demandeur.">
-          
-      <path d="M156 64 L 220 64" class="edge"/>
-      <text x="188" y="54" class="ed-t">jeton</text>
-      <path d="M360 64 L 424 64" class="edge"/>
-      <text x="392" y="54" class="ed-t">secret</text>
-      <path d="M564 64 L 628 64" class="edge"/>
-      <text x="596" y="54" class="ed-t">retour</text>
-      <g transform="translate(16 28)">
-        <rect width="140" height="72" rx="10" class="nd nd-grist"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Document Grist</text>
-        <text x="16" y="52" class="nd-s">formulaire</text>
-      </g>
-      <g transform="translate(220 28)">
-        <rect width="140" height="72" rx="10" class="nd nd-accent"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Portail</text>
-        <text x="16" y="52" class="nd-s">vérifie, décide</text>
-      </g>
-      <g transform="translate(424 28)">
-        <rect width="140" height="72" rx="10" class="nd"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Webhook n8n</text>
-        <text x="16" y="52" class="nd-s">calcule</text>
-      </g>
-      <g transform="translate(628 28)">
-        <rect width="140" height="72" rx="10" class="nd nd-grist"/>
-        <circle cx="0" cy="36" r="5" class="port"/><circle cx="140" cy="36" r="5" class="port"/>
-        <text x="16" y="32" class="nd-t">Table Grist</text>
-        <text x="16" y="52" class="nd-s">garde la trace</text>
-      </g>
-        </svg>
-      </div>
-      <figcaption>Le portail est la seule porte&nbsp;: il fait vérifier la personne par Grist, appelle le webhook avec son secret, et le résultat est rangé dans le document avec les droits du demandeur.</figcaption>
-    </figure>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Configurer</b><p>Dans le widget, la connexion à n8n se fait avec le jeton MCP ou un compte, puis on choisit un workflow à déclencheur Webhook. L'éditeur règle son formulaire&nbsp;: étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.</p><div class="shots">
-        <figure class="capture">
-          <a href="assets/portail-editeur.png" target="_blank" rel="noopener"><img class="shot" src="assets/portail-editeur.png" width="1770" height="1140" alt="L'éditeur d'action du portail&nbsp;: à gauche la présentation et le formulaire, à droite l'aperçu qui lance le workflow." loading="lazy" /></a>
-          <figcaption>L'éditeur&nbsp;: le formulaire se règle à gauche, l'aperçu à droite lance vraiment le workflow.</figcaption>
-        </figure>
-      </div></div></li>
-      <li><span class="n">2</span><div><b>Ouvrir l'action dans un document</b><p>Une action n'apparaît que dans les documents où elle est ouverte, par défaut aux seuls comptes Grist connectés. Il reste à décider si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat.</p></div></li>
-      <li><span class="n">3</span><div><b>Les collègues la lancent</b><p>Un formulaire guidé, ce qui sera transmis dit avant l'envoi, puis le résultat mis en forme&nbsp;: statut, texte, liste, lien. La ligne s'ajoute à la table choisie, avec les droits de la personne.</p><div class="shots">
-        <figure class="capture">
-          <a href="assets/portail-actions.png" target="_blank" rel="noopener"><img class="shot" src="assets/portail-actions.png" width="1770" height="705" alt="La liste des actions disponibles dans un document Grist&nbsp;: deux cartes, avec leur titre, leur description et ce que chaque action peut faire." loading="lazy" /></a>
-          <figcaption>Dans le document, chaque personne voit les actions qui lui sont ouvertes.</figcaption>
-        </figure>
-        <figure class="capture">
-          <a href="assets/portail-resultat.png" target="_blank" rel="noopener"><img class="shot" src="assets/portail-resultat.png" width="1770" height="1140" alt="Le résultat d'une action&nbsp;: statut Réussi, résumé mis en forme, liste de sources, et la confirmation que le résultat est enregistré dans la table du document." loading="lazy" /></a>
-          <figcaption>Le résultat s'affiche mis en forme, puis s'enregistre dans la table du document.</figcaption>
-        </figure>
-      </div></div></li>
-    </ol>
-    <div class="grid">
-      <article class="node-card">
-        <h3>Seule porte vers le workflow</h3>
-        <p>Le webhook exige un secret que seul le portail détient&nbsp;: un appel direct est refusé.</p>
-      </article>
-      <article class="node-card">
-        <h3>Identité confirmée par Grist</h3>
-        <p>Avant tout lancement, le portail fait vérifier par Grist le jeton de la personne et le document d'où elle agit.</p>
-      </article>
-      <article class="node-card">
-        <h3>Ses droits, pas les tiens</h3>
-        <p>Le workflow reçoit un jeton du demandeur, valable quelques minutes et pour ce seul document.</p>
-      </article>
-    </div>
-    <p class="lead">En option, à l'installation ou à la mise à jour :</p>
-    <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | PORTAL=true bash</code></pre>
-    <p class="note">Depuis le catalogue Onyxia : case « Enable the action portal ». Les notes du service donnent l'adresse à coller dans un widget personnalisé Grist, avec un accès complet au document.</p>
-  </section>
-    <section id="usages">
-    <h2><span class="sec-label">Usages</span> Quand ça compte</h2>
-    <div class="grid">
-      <article class="node-card">
-        <h3>Automatiser une chaîne de traitement</h3>
-        <p>Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l'équipe.</p>
-        <p class="note">Le planificateur de n8n tourne dans l'espace SSPCloud, près des données.</p>
-      </article>
-      <article class="node-card">
-        <h3>Recevoir des webhooks</h3>
-        <p>GitHub, un formulaire, un outil métier&nbsp;: n8n expose une URL publique en HTTPS pour chacun.</p>
-        <p class="note">Le certificat du domaine SSPCloud couvre l'hôte du service, sans rien configurer.</p>
-      </article>
-      <article class="node-card">
-        <h3>Prototyper avec un assistant</h3>
-        <p>Le besoin est décrit en langage naturel&nbsp;; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.</p>
-        <p class="note">Le serveur MCP connaît le catalogue complet des nœuds n8n.</p>
-      </article>
-      <article class="node-card">
-        <h3>Outiller une équipe qui n'ouvre pas n8n</h3>
-        <p>Analyser une page, résumer un texte, enrichir une liste&nbsp;: des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.</p>
-        <p class="note">Le résultat s'ajoute au document partagé, à côté des données de l'équipe.</p>
-      </article>
-    </div>
-  </section>
-    <aside class="encart">
-    <h2>Pourquoi un chart dédié</h2>
-    <p>Lancer l'image n8n ne suffit pas sur SSPCloud&nbsp;: l'écran de création du compte admin reste ouvert au premier visiteur, et un mot de passe rangé dans un Secret Kubernetes est introuvable depuis l'interface. Ce chart règle les deux sans droit supplémentaire.</p>
-    <p><a class="btn ghost" href="https://github.com/nic01asFr/n8n-onyxia/tree/main/charts/n8n">Lire le chart</a></p>
-  </aside>
-    <section id="stack">
-    <h2><span class="sec-label">Stack</span> Stack ouverte</h2>
-    <p class="lead">Tout est public et versionné&nbsp;: le chart, le script d'installation, le code du provisioning et du portail.</p>
-    <div class="tags"><span class="tag">n8n (Sustainable Use License)</span><span class="tag">czlonkowski/n8n-mcp (MIT)</span><span class="tag">moteur de formulaires grist_forms (MIT)</span><span class="tag">library-chart InseeFrLab</span><span class="tag">Helm, Kubernetes, Onyxia</span></div>
-  </section>
-    <section id="migration">
-    <h2><span class="sec-label">Migration</span> Depuis les charts 0.x</h2>
-    <p class="lead">Les charts 0.x installaient n8n 1.x et un chart n8n-mcp séparé. Une seule commande reprend l’instance existante, avec ses workflows, credentials, webhooks et URL, et la passe sur le chart actuel. Le script ne le fait que sur demande explicite.</p>
-    <pre class="code"><code>curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | MIGRATE=true bash</code></pre>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Sauvegarde</b><p>Archive du volume et clé de chiffrement, dans le dossier courant du Jupyter, avant toute modification.</p></div></li>
-      <li><span class="n">2</span><div><b>Passage par la dernière n8n 1.x</b><p>n8n ne migre sa base vers 2.x que depuis la dernière 1.x : un saut direct fait perdre aux workflows leur propriétaire. Le script fait donc l'étape intermédiaire.</p></div></li>
-      <li><span class="n">3</span><div><b>Passage au chart actuel</b><p>Même volume, même taille, mêmes hôtes. L'ancienne release n8n-mcp est retirée : le serveur MCP intégré reprend son adresse, avec un nouveau jeton affiché dans les notes.</p></div></li>
-      <li><span class="n">4</span><div><b>Enregistrement dans Onyxia</b><p>Le service apparaît dans « Mes services », avec ses notes et ses boutons.</p></div></li>
-    </ol>
-  </section>
-    <section id="journal">
-    <h2><span class="sec-label">Journal</span> Versions</h2>
-    <div class="journal">
-      <div><b>chart 1.2.0</b><p>Portail d'actions en option&nbsp;: les workflows choisis deviennent des formulaires lancés depuis Grist, avec éditeur visuel, essai réel, identité vérifiée par Grist et résultat enregistré dans le document. Éprouvé de bout en bout sur grist.numerique.gouv.fr. Nœuds Code en Python, exécutés comme le JavaScript dans un conteneur isolé de n8n. install.sh refuse désormais d'installer un chart plus ancien que celui en place.</p></div>
-      <div><b>chart 1.0.2</b><p>Migration des instances 0.x en une commande (MIGRATE=true)&nbsp;: sauvegarde, passage par la dernière n8n 1.x pour garder le propriétaire des workflows, reprise du volume, des hôtes et de l’ancienne clé API.</p></div>
-      <div><b>chart 1.0.1</b><p>Testé comme un utilisateur dans la console Onyxia&nbsp;: le bouton «&nbsp;Ouvrir le service&nbsp;» mène à l’éditeur, l’adresse MCP reste lisible dans la fenêtre du service.</p></div>
-      <div><b>chart 1.0.0</b><p>n8n 2.x, serveur MCP intégré au même service, provisioning dans le pod sans droit Kubernetes, formulaire et notes aux conventions Onyxia, PostgreSQL découvert automatiquement.</p></div>
-      <div><b>chart 0.2.0</b><p>Deux charts séparés (n8n et n8n-mcp) et un script d'installation qui créait la clé API depuis le terminal Jupyter.</p></div>
-    </div>
-  </section>
-  </main>
-  <footer class="wrap">
-    <p>Chart MIT · n8n sous <a href="https://docs.n8n.io/sustainable-use-license/">Sustainable Use License</a> · n8n-mcp MIT · <a href="https://github.com/nic01asFr/n8n-onyxia">github.com/nic01asFr/n8n-onyxia</a></p>
-    <p>Même langage visuel que l'éditeur n8n. Doc technique dans le dépôt. Projet indépendant, non affilié à n8n GmbH.</p>
-  </footer>
-  <script src="https://nic01asfr.github.io/reseau.js" data-projet="n8n-onyxia" defer></script>
-</body>
-</html>
+  --set security.email=adresse@exemple.fr \
+  --set security.password=&lt;mot-de-passe&gt;</code></pre><p>Brancher Claude Code</p><pre><code>claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \
+  --header &quot;Authorization: Bearer &lt;jeton affiché dans les notes&gt;&quot;</code></pre></div></div></section>
+<section class="v-sec v-parcours" id="s-parcours-4" aria-labelledby="s-parcours-4-t"><div class="v-l"><h2 id="s-parcours-4-t">Le parcours</h2><ol class="v-etapes"><li><strong>Lancer le service</strong><span>Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l’adresse, l’email et un mot de passe à usage unique.</span></li><li><strong>Le pod se prépare seul</strong><span>Un conteneur annexe crée le compte propriétaire avant que quiconque n’atteigne l’adresse, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n’est demandé.</span></li><li><strong>Ouvrir l’éditeur</strong><span>Le bouton « Ouvrir » d’Onyxia mène à n8n ; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie.</span></li><li><strong>Brancher un assistant</strong><span>Les notes donnent l’adresse MCP, le jeton et la commande « claude mcp add » prête à coller. Un workflow décrit en langage courant, l’assistant le construit dans l’instance.</span></li></ol></div></section>
+<section class="v-sec v-usages" id="s-usages-5" aria-labelledby="s-usages-5-t"><div class="v-l"><h2 id="s-usages-5-t">Quand ça compte</h2><div class="v-cartes"><article class="v-carte"><h3>Automatiser une chaîne de traitement</h3><p>Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l’équipe : le planificateur de n8n tourne dans l’espace SSPCloud, près des données.</p></article><article class="v-carte"><h3>Recevoir des webhooks</h3><p>GitHub, un formulaire, un outil métier : n8n expose une adresse publique en HTTPS pour chacun, couverte par le certificat du domaine SSPCloud.</p></article><article class="v-carte"><h3>Prototyper avec un assistant</h3><p>Le besoin est décrit en langage naturel ; l’assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec. Le serveur MCP connaît le catalogue complet des nœuds n8n.</p></article><article class="v-carte"><h3>Outiller une équipe qui n’ouvre pas n8n</h3><p>Analyser une page, résumer un texte, enrichir une liste : des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste et le résultat s’ajoute au document partagé.</p></article></div></div></section>
+<section class="v-sec v-journal" id="s-journal-6" aria-labelledby="s-journal-6-t"><div class="v-l"><h2 id="s-journal-6-t">Nouveautés</h2><ul class="v-journal"><li><time datetime="2026-10-01">2026-10-01</time><span>Chart 1.2.0 : portail d’actions en option (workflows lancés en formulaires depuis Grist, éditeur visuel, essai réel, identité vérifiée par Grist, résultat enregistré dans le document) ; nœuds Code en Python ; install.sh refuse d’installer un chart plus ancien.</span></li><li><time datetime="2026-09-11">2026-09-11</time><span>Chart 1.0.2 : migration des instances 0.x en une commande (MIGRATE=true), avec sauvegarde et reprise du volume, des hôtes et de l’ancienne clé API.</span></li><li><time datetime="2026-09-11">2026-09-11</time><span>Chart 1.0.0 : n8n 2.x, serveur MCP dans le même service, préparation dans le pod sans droit Kubernetes, formulaire et notes aux conventions Onyxia, PostgreSQL découvert.</span></li></ul></div></section>
+<section class="v-sec v-savoir" id="s-savoir-7" aria-labelledby="s-savoir-7-t"><div class="v-l"><h2 id="s-savoir-7-t">À savoir</h2><ul class="v-points"><li>Chart et scripts sous licence MIT ; n8n sous Sustainable Use License ; n8n-mcp sous MIT. Projet indépendant, non affilié à n8n GmbH.</li></ul><div class="v-tableau"><table><thead><tr><th scope="col">Sujet</th><th scope="col">Limite</th></tr></thead><tbody><tr><th scope="row">Réplicas</th><td>Un seul pod (SQLite sur un volume ReadWriteOnce). PostgreSQL possible, sans mode queue.</td></tr><tr><th scope="row">Authentification</th><td>Compte n8n (email et mot de passe). Keycloak SSPCloud refuse les redirections vers les hôtes de services : pas d’OIDC.</td></tr><tr><th scope="row">Notes</th><td>Conservées par Helm dans le Secret de la release : qui lit les Secrets du namespace lit le mot de passe affiché.</td></tr><tr><th scope="row">Réseau sortant</th><td>Pas d’adresse IP fixe, port 25 fermé (utiliser 587 ou 465).</td></tr><tr><th scope="row">Volume et sauvegarde</th><td>Dans Onyxia, supprimer le service supprime le volume : exporter les workflows avant.</td></tr><tr><th scope="row">Portail</th><td>Un compte Grist propriétaire par portail. Formulaires sans pièce jointe ni liste tirée d’une table Grist.</td></tr></tbody></table></div></div></section>
+</main>
+<footer class="v-pied"><div class="v-l">
+<div><h2>n8n pour Onyxia</h2><p>Cette page présente le service ; la documentation technique vit dans le dépôt.</p><p><a href="https://github.com/nic01asFr/n8n-onyxia">Code source<svg class="v-ext" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9"/></svg></a> · Licence MIT</p></div>
+<div><h2>nic01asFr</h2><p><a href="https://nic01asfr.github.io/">Tous les projets de nic01asFr</a></p><p><a href="https://nic01asfr.github.io/projets/#p-n8n-onyxia">Fiche sur le hub</a></p></div>
+<div><h2>Pour les agents</h2><p><a href="llms.txt">llms.txt</a> · <a href="apercu.json">apercu.json</a></p><p>Page relue le <time datetime="2026-12-20">2026-12-20</time></p></div>
+</div></footer>
+<script src="https://nic01asfr.github.io/reseau.js" data-projet="n8n-onyxia" defer></script>
+</body></html>

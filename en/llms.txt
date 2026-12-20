@@ -1,0 +1,82 @@
+# n8n pour Onyxia
+
+> An n8n instance on SSPCloud, ready in two minutes: workflow editor, public webhooks, MCP server and a forms portal in Grist.
+
+Workflow editor, public webhooks, an MCP server so an AI assistant builds workflows with the person driving it, and a portal to hand them over to colleagues from Grist.
+
+- Source code: https://github.com/nic01asFr/n8n-onyxia
+- Licence: MIT
+- Page: https://nic01asfr.github.io/n8n-onyxia/en/
+
+## n8n as an ordinary Onyxia service
+
+n8n connects APIs, databases and files through visual workflows. This chart starts it in an SSPCloud namespace like any Onyxia service: public address, password shown in “My services”, data on a persistent volume. The MCP server shipped with it lets Claude, Cursor or any MCP client read, create and debug workflows.
+
+Running the bare n8n image is not enough on SSPCloud: the admin account creation screen stays open to the first visitor, and a password stored in a Kubernetes Secret cannot be found from the interface. This chart solves both with no extra rights.
+
+- An Onyxia service like the others : Form, “Open” button, password to copy, suspend: the chart follows the conventions of the official InseeFrLab catalogues.
+- Nothing open by default : The owner account exists from start-up, the MCP server requires a bearer token, and the API key it uses touches neither users nor security settings.
+- Data stays in the namespace : Workflows, encrypted credentials and the SQLite database live on a namespace volume; Onyxia PostgreSQL as an option.
+
+## What it does
+
+- Over 400 integrations : REST APIs, databases, S3, messaging, language models: each node is set in the editor, credentials are encrypted. The Code node accepts JavaScript and Python.
+- Workflows built by an assistant : Find a node, validate a workflow, create it, update it, read its executions: the n8n-mcp server exposes these tools over MCP, for Claude Code, Claude Desktop or Cursor.
+- Workflows as forms in Grist : Pick workflows and draw their form in a visual editor: colleagues run them from a Grist document, and the result is saved in a table.
+- Onyxia PostgreSQL discovered : One checkbox: if the project hosts a PostgreSQL service, n8n stores its data there instead of SQLite.
+- Restricted access as an option : Allowed IP list and network policy, taken from the Onyxia region settings.
+
+## Workflows as forms in Grist
+
+A workflow helps whoever can open it. The actions portal puts it within colleagues’ reach: the chosen workflows get a form and run from a Grist document, with no n8n account. Each person acts with their own rights on the document.
+
+- The only door to the workflow : The webhook requires a secret only the portal holds: a direct call is refused.
+- Identity confirmed by Grist : Before any run, the portal has Grist check the person’s token and the document they act from.
+- The requester’s rights, not the workflow author’s : The workflow receives a token from the requester, valid for a few minutes and for that document only.
+
+## Get started
+
+From an SSPCloud Jupyter terminal started with the Kubernetes Edit role, one command installs the chart and registers it in “My services”. The script computes the addresses, generates the owner password and refuses to install a chart older than the one in place. Useful variables: OWNER_EMAIL, RELEASE, CHART_VERSION, SKIP_MCP=true, PORTAL=true.
+
+```
+curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash
+```
+
+```
+helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia
+helm install n8n n8n-onyxia/n8n \
+  --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \
+  --set mcp.hostname=user-IDEP-n8n-mcp.user.lab.sspcloud.fr \
+  --set ingress.ingressClassName=onyxia \
+  --set security.email=adresse@exemple.fr \
+  --set security.password=<mot-de-passe>
+```
+
+```
+claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \
+  --header "Authorization: Bearer <jeton affiché dans les notes>"
+```
+
+## How it works
+
+- Start the service : From the Onyxia catalogue, or with one command from a Jupyter terminal. Onyxia fills in the address, the email and a one-time password.
+- The pod prepares itself : A side container creates the owner account before anyone reaches the address, then a limited API key for the MCP server. No Kubernetes rights are requested.
+- Open the editor : Onyxia’s “Open” button leads to n8n; username and password are in the service notes, with the copy button.
+- Connect an assistant : The notes give the MCP address, the token and the “claude mcp add” command ready to paste. A workflow described in plain language, the assistant builds it in the instance.
+
+## When it matters
+
+- Automate a processing chain : Fetch a file every night, drop it on SSPCloud S3, notify the team: n8n’s scheduler runs in the SSPCloud namespace, close to the data.
+- Receive webhooks : GitHub, a form, a business tool: n8n exposes a public HTTPS address for each, covered by the SSPCloud domain certificate.
+- Prototype with an assistant : The need is described in natural language; the assistant finds the right nodes, writes the workflow and reads the failed executions. The MCP server knows the full catalogue of n8n nodes.
+- Equip a team that does not open n8n : Analyse a page, summarise a text, enrich a list: colleagues fill in a form in their Grist document, the workflow does the rest and the result is added to the shared document.
+
+## What’s new
+
+- 2026-10-01 : Chart 1.2.0: optional actions portal (workflows run as forms from Grist, visual editor, real trial run, identity checked by Grist, result saved in the document); Python Code nodes; install.sh refuses to install an older chart.
+- 2026-09-11 : Chart 1.0.2: one-command migration of 0.x instances (MIGRATE=true), with backup and reuse of the volume, hosts and former API key.
+- 2026-09-11 : Chart 1.0.0: n8n 2.x, MCP server in the same service, in-pod provisioning with no Kubernetes rights, form and notes following Onyxia conventions, PostgreSQL discovered.
+
+## Good to know
+
+- Chart and scripts under the MIT licence; n8n under the Sustainable Use License; n8n-mcp under MIT. Independent project, not affiliated with n8n GmbH.
