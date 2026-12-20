@@ -3,14 +3,14 @@ entries:
   n8n:
   - apiVersion: v2
     appVersion: 2.38.6
-    created: "2026-12-20T13:50:42.924841223Z"
+    created: "2026-12-20T13:57:51.903402755Z"
     dependencies:
     - name: library-chart
       repository: https://inseefrlab.github.io/helm-charts-interactive-services
       version: 2.1.7
     description: Workflow automation platform, with an optional MCP server to build
       and run workflows from an AI assistant.
-    digest: 1fb90d3329c7ed06fa5a16557d535ef9a80789f7e4ada7d1f1b773d52a4fb7d2
+    digest: d0048097979235cbb8d1b2e9db0197dd5e97d5eb41550f74eb15bbd3f20be039
     home: https://nic01asfr.github.io/n8n-onyxia/
     icon: https://nic01asfr.github.io/n8n-onyxia/assets/n8n.svg
     keywords:
@@ -212,4 +212,4 @@ entries:
     urls:
     - https://nic01asfr.github.io/n8n-onyxia/n8n-mcp-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-20T13:50:42.918212791Z"
+generated: "2026-12-20T13:57:51.900840094Z"
