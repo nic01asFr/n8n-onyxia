@@ -114,6 +114,14 @@ function injecter(o, chiffres) {
   return o;
 }
 
+// Typographie française : espaces insécables devant « : ; ? ! » et dans les guillemets, hors code et adresses.
+function typo(o, cle = '') {
+  if (typeof o === 'string') return ['href', 'src', 'slot'].includes(cle) ? o : o.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([:;?!])(?=\s|$)/g, '\u202f$1');
+  if (Array.isArray(o)) return o.map(x => typo(x, cle));
+  if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'code' ? x : typo(x, k)]));
+  return o;
+}
+
 // Ton impersonnel : ni « je », ni « tu », ni « vous » (ni leurs formes anglaises), hors citations entre guillemets.
 const PERSONNEL = { fr: /(?<![\p{L}’'-])(je|tu|toi|ton|ta|tes|vous|votre|vos|moi|mon|ma|mes)(?![\p{L}-])|(?<![\p{L}])j[’'](?=\p{L})/iu, en: /(?<![\p{L}’'-])(I|you|your|yours|me|my|mine)(?![\p{L}’'-])/u };
 function textes(o, acc = []) {
@@ -359,7 +367,7 @@ export function construire({ site, racine, sortie, nettoyer = true, verifierSeul
   racine ||= path.dirname(site);
   const brut = charger(site);
   const chiffres = inventaire(brut, racine);
-  const v = { ...brut, fr: injecter(brut.fr, chiffres), en: injecter(brut.en, chiffres) };
+  const v = { ...brut, fr: typo(injecter(brut.fr, chiffres)), en: injecter(brut.en, chiffres) };
   const ton = verifierTon(v);
   if (ton.length) throw new Error('ton personnel :\n- ' + ton.join('\n- '));
   if (!fs.existsSync(path.join(site, 'og.png'))) throw new Error('site/og.png manquant (image de partage 1200 x 630)');
