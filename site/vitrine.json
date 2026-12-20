@@ -1,197 +1,484 @@
 {
+  "moteur": 1,
+  "slug": "n8n-onyxia",
   "nom": "n8n pour Onyxia",
-  "pitch": "Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.",
-  "couleur": "#EA4B71",
-  "depot": "https://github.com/nic01asFr/n8n-onyxia",
-  "tags": [
+  "depot": "nic01asFr/n8n-onyxia",
+  "base": "/n8n-onyxia/",
+  "registre": "technique",
+  "hote": "n8n",
+  "licence": "MIT",
+  "techs": [
+    "sspcloud",
     "n8n",
-    "MCP",
-    "Grist",
-    "Onyxia",
-    "SSPCloud",
-    "Helm"
+    "mcp"
   ],
-  "produit": {
-    "accroche": "n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n'importe quel service Onyxia : URL publique, mot de passe affiché dans « Mes services », données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.",
-    "sequence": [
+  "maj": "2026-12-20",
+  "inventaire": [],
+  "image": {
+    "src": "assets/portail-editeur.png",
+    "alt": {
+      "fr": "L’éditeur d’action du portail : à gauche la présentation et le formulaire, à droite l’aperçu qui lance le workflow.",
+      "en": "The portal’s action editor: on the left the presentation and the form, on the right the preview that runs the workflow."
+    },
+    "largeur": 1770,
+    "hauteur": 1140
+  },
+  "fr": {
+    "titre": "n8n pour Onyxia : workflows et serveur MCP sur SSPCloud",
+    "description": "Une instance n8n sur SSPCloud, prête en deux minutes : éditeur de workflows, webhooks publics, serveur MCP et portail de formulaires dans Grist.",
+    "sur": "Service MCP",
+    "h1": "Une instance n8n sur SSPCloud, prête en deux minutes",
+    "chapo": "Éditeur de workflows, webhooks publics, un serveur MCP pour qu’un assistant IA construise les workflows avec la personne qui le pilote, et un portail pour les confier à des collègues depuis Grist.",
+    "actions": [
       {
-        "titre": "Lancer le service",
-        "texte": "Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l'adresse, l'email et un mot de passe à usage unique."
+        "texte": "Démarrer",
+        "href": "#s-demarrer-3"
       },
       {
-        "titre": "Le pod se prépare seul",
-        "texte": "Un conteneur annexe crée le compte owner avant que quiconque n'atteigne l'URL, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n'est demandé."
-      },
-      {
-        "titre": "Ouvrir l'éditeur",
-        "texte": "Le bouton « Ouvrir » d'Onyxia mène à n8n ; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie."
-      },
-      {
-        "titre": "Brancher un assistant",
-        "texte": "Les notes donnent l'adresse MCP, le jeton et la commande « claude mcp add » prête à coller. Un workflow décrit en langage courant, l'assistant le construit dans l'instance."
+        "texte": "Code source",
+        "href": "https://github.com/nic01asFr/n8n-onyxia"
       }
     ],
-    "contextes": [
+    "sections": [
       {
-        "titre": "Automatiser une chaîne de traitement",
-        "texte": "Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l'équipe.",
-        "pourquoi": "Le planificateur de n8n tourne dans l'espace SSPCloud, près des données."
-      },
-      {
-        "titre": "Recevoir des webhooks",
-        "texte": "GitHub, un formulaire, un outil métier : n8n expose une URL publique en HTTPS pour chacun.",
-        "pourquoi": "Le certificat du domaine SSPCloud couvre l'hôte du service, sans rien configurer."
-      },
-      {
-        "titre": "Prototyper avec un assistant",
-        "texte": "Le besoin est décrit en langage naturel ; l'assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec.",
-        "pourquoi": "Le serveur MCP connaît le catalogue complet des nœuds n8n."
-      },
-      {
-        "titre": "Outiller une équipe qui n'ouvre pas n8n",
-        "texte": "Analyser une page, résumer un texte, enrichir une liste : des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste.",
-        "pourquoi": "Le résultat s'ajoute au document partagé, à côté des données de l'équipe."
-      }
-    ]
-  },
-  "portail": {
-    "titre": "Des workflows en formulaires dans Grist",
-    "accroche": "Un workflow rend service à qui sait l'ouvrir. Le portail d'actions le met à la portée de collègues : on choisit les workflows, on dessine leur formulaire, et ils se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document.",
-    "etapes": [
-      {
-        "titre": "Configurer",
-        "texte": "Dans le widget, la connexion à n8n se fait avec le jeton MCP ou un compte, puis on choisit un workflow à déclencheur Webhook. L'éditeur règle son formulaire : étapes, champs, choix, conditions. L'aperçu lance vraiment le workflow et propose ses clés de retour en un clic.",
-        "images": [
+        "slot": "promesse",
+        "titre": "n8n comme un service Onyxia ordinaire",
+        "texte": [
+          "n8n relie des API, des bases et des fichiers par des workflows visuels. Ce chart le lance dans un espace SSPCloud comme n’importe quel service Onyxia : adresse publique, mot de passe affiché dans « Mes services », données sur un volume persistant. Le serveur MCP livré avec lui donne à Claude, Cursor ou tout client MCP de quoi lire, créer et déboguer les workflows.",
+          "Lancer l’image n8n seule ne suffit pas sur SSPCloud : l’écran de création du compte administrateur reste ouvert au premier visiteur, et un mot de passe rangé dans un Secret Kubernetes est introuvable depuis l’interface. Ce chart règle les deux sans droit supplémentaire."
+        ],
+        "points": [
           {
-            "fichier": "portail-editeur.png",
-            "largeur": 1770,
-            "hauteur": 1140,
-            "alt": "L'éditeur d'action du portail : à gauche la présentation et le formulaire, à droite l'aperçu qui lance le workflow.",
-            "legende": "L'éditeur : le formulaire se règle à gauche, l'aperçu à droite lance vraiment le workflow."
+            "titre": "Un service Onyxia comme les autres",
+            "texte": "Formulaire, bouton « Ouvrir », mot de passe à copier, mise en veille : le chart suit les conventions des catalogues officiels InseeFrLab."
+          },
+          {
+            "titre": "Rien d’ouvert par défaut",
+            "texte": "Le compte propriétaire existe dès le démarrage, le serveur MCP exige un jeton porteur, et la clé API qu’il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité."
+          },
+          {
+            "titre": "Les données restent dans l’espace",
+            "texte": "Workflows, identifiants chiffrés et base SQLite vivent sur un volume du namespace ; PostgreSQL Onyxia en option."
           }
         ]
       },
       {
-        "titre": "Ouvrir l'action dans un document",
-        "texte": "Une action n'apparaît que dans les documents où elle est ouverte, par défaut aux seuls comptes Grist connectés. Il reste à décider si le workflow peut lire ou modifier le document, et dans quelle table ranger le résultat."
+        "slot": "capacites",
+        "titre": "Ce qu’il permet",
+        "cartes": [
+          {
+            "titre": "Plus de 400 intégrations",
+            "texte": "API REST, bases de données, S3, messageries, modèles de langage : chaque nœud se règle dans l’éditeur, les identifiants sont chiffrés. Le nœud Code accepte JavaScript et Python."
+          },
+          {
+            "titre": "Des workflows construits par un assistant",
+            "texte": "Chercher un nœud, valider un workflow, le créer, le mettre à jour, lire ses exécutions : le serveur n8n-mcp expose ces outils au protocole MCP, pour Claude Code, Claude Desktop ou Cursor."
+          },
+          {
+            "titre": "Des workflows en formulaires dans Grist",
+            "texte": "Choisir des workflows et dessiner leur formulaire dans un éditeur visuel : des collègues les lancent depuis un document Grist, et le résultat s’enregistre dans une table."
+          },
+          {
+            "titre": "PostgreSQL Onyxia découvert",
+            "texte": "Une case à cocher : si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite."
+          },
+          {
+            "titre": "Accès restreint en option",
+            "texte": "Liste d’adresses IP autorisées et politique réseau, reprises des réglages de la région Onyxia."
+          }
+        ]
       },
       {
-        "titre": "Les collègues la lancent",
-        "texte": "Un formulaire guidé, ce qui sera transmis dit avant l'envoi, puis le résultat mis en forme : statut, texte, liste, lien. La ligne s'ajoute à la table choisie, avec les droits de la personne.",
-        "images": [
+        "slot": "apercu",
+        "titre": "Des workflows en formulaires dans Grist",
+        "texte": [
+          "Un workflow rend service à qui sait l’ouvrir. Le portail d’actions le met à la portée de collègues : les workflows choisis reçoivent un formulaire et se lancent depuis un document Grist, sans compte n8n. Chacun agit avec ses propres droits sur le document."
+        ],
+        "galerie": [
           {
-            "fichier": "portail-actions.png",
-            "largeur": 1770,
-            "hauteur": 705,
+            "src": "assets/portail-editeur.png",
+            "alt": "L’éditeur d’action du portail : à gauche la présentation et le formulaire, à droite l’aperçu qui lance le workflow.",
+            "legende": "L’éditeur : le formulaire se règle à gauche, l’aperçu à droite lance vraiment le workflow."
+          },
+          {
+            "src": "assets/portail-actions.png",
             "alt": "La liste des actions disponibles dans un document Grist : deux cartes, avec leur titre, leur description et ce que chaque action peut faire.",
             "legende": "Dans le document, chaque personne voit les actions qui lui sont ouvertes."
           },
           {
-            "fichier": "portail-resultat.png",
-            "largeur": 1770,
-            "hauteur": 1140,
-            "alt": "Le résultat d'une action : statut Réussi, résumé mis en forme, liste de sources, et la confirmation que le résultat est enregistré dans la table du document.",
-            "legende": "Le résultat s'affiche mis en forme, puis s'enregistre dans la table du document."
+            "src": "assets/portail-resultat.png",
+            "alt": "Le résultat d’une action : statut Réussi, résumé mis en forme, liste de sources, et la confirmation que le résultat est enregistré dans la table du document.",
+            "legende": "Le résultat s’affiche mis en forme, puis s’enregistre dans la table du document."
+          }
+        ],
+        "points": [
+          {
+            "titre": "Seule porte vers le workflow",
+            "texte": "Le webhook exige un secret que seul le portail détient : un appel direct est refusé."
+          },
+          {
+            "titre": "Identité confirmée par Grist",
+            "texte": "Avant tout lancement, le portail fait vérifier par Grist le jeton de la personne et le document d’où elle agit."
+          },
+          {
+            "titre": "Les droits du demandeur, pas ceux de l’auteur du workflow",
+            "texte": "Le workflow reçoit un jeton du demandeur, valable quelques minutes et pour ce seul document."
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Démarrer",
+        "texte": [
+          "Depuis un terminal Jupyter SSPCloud lancé avec le rôle Kubernetes Edit, une commande installe le chart et l’enregistre dans « Mes services ». Le script calcule les adresses, génère le mot de passe du propriétaire et refuse d’installer un chart plus ancien que celui en place. Variables utiles : OWNER_EMAIL, RELEASE, CHART_VERSION, SKIP_MCP=true, PORTAL=true."
+        ],
+        "code": [
+          {
+            "titre": "Installer depuis un terminal Jupyter",
+            "texte": "curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash"
+          },
+          {
+            "titre": "Ou avec Helm",
+            "texte": "helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia\nhelm install n8n n8n-onyxia/n8n \\\n  --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \\\n  --set mcp.hostname=user-IDEP-n8n-mcp.user.lab.sspcloud.fr \\\n  --set ingress.ingressClassName=onyxia \\\n  --set security.email=adresse@exemple.fr \\\n  --set security.password=<mot-de-passe>"
+          },
+          {
+            "titre": "Brancher Claude Code",
+            "texte": "claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \\\n  --header \"Authorization: Bearer <jeton affiché dans les notes>\""
+          }
+        ]
+      },
+      {
+        "slot": "parcours",
+        "titre": "Le parcours",
+        "etapes": [
+          {
+            "titre": "Lancer le service",
+            "texte": "Depuis le catalogue Onyxia, ou en une commande depuis un terminal Jupyter. Onyxia renseigne l’adresse, l’email et un mot de passe à usage unique."
+          },
+          {
+            "titre": "Le pod se prépare seul",
+            "texte": "Un conteneur annexe crée le compte propriétaire avant que quiconque n’atteigne l’adresse, puis une clé API aux droits limités pour le serveur MCP. Aucun droit Kubernetes n’est demandé."
+          },
+          {
+            "titre": "Ouvrir l’éditeur",
+            "texte": "Le bouton « Ouvrir » d’Onyxia mène à n8n ; identifiant et mot de passe sont dans les notes du service, avec le bouton de copie."
+          },
+          {
+            "titre": "Brancher un assistant",
+            "texte": "Les notes donnent l’adresse MCP, le jeton et la commande « claude mcp add » prête à coller. Un workflow décrit en langage courant, l’assistant le construit dans l’instance."
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "Quand ça compte",
+        "cartes": [
+          {
+            "titre": "Automatiser une chaîne de traitement",
+            "texte": "Récupérer un fichier chaque nuit, le déposer sur le S3 SSPCloud, prévenir l’équipe : le planificateur de n8n tourne dans l’espace SSPCloud, près des données."
+          },
+          {
+            "titre": "Recevoir des webhooks",
+            "texte": "GitHub, un formulaire, un outil métier : n8n expose une adresse publique en HTTPS pour chacun, couverte par le certificat du domaine SSPCloud."
+          },
+          {
+            "titre": "Prototyper avec un assistant",
+            "texte": "Le besoin est décrit en langage naturel ; l’assistant cherche les bons nœuds, écrit le workflow et lit les exécutions en échec. Le serveur MCP connaît le catalogue complet des nœuds n8n."
+          },
+          {
+            "titre": "Outiller une équipe qui n’ouvre pas n8n",
+            "texte": "Analyser une page, résumer un texte, enrichir une liste : des collègues remplissent un formulaire dans leur document Grist, le workflow fait le reste et le résultat s’ajoute au document partagé."
+          }
+        ]
+      },
+      {
+        "slot": "journal",
+        "titre": "Nouveautés",
+        "journal": [
+          {
+            "date": "2026-10-01",
+            "texte": "Chart 1.2.0 : portail d’actions en option (workflows lancés en formulaires depuis Grist, éditeur visuel, essai réel, identité vérifiée par Grist, résultat enregistré dans le document) ; nœuds Code en Python ; install.sh refuse d’installer un chart plus ancien."
+          },
+          {
+            "date": "2026-09-11",
+            "texte": "Chart 1.0.2 : migration des instances 0.x en une commande (MIGRATE=true), avec sauvegarde et reprise du volume, des hôtes et de l’ancienne clé API."
+          },
+          {
+            "date": "2026-09-11",
+            "texte": "Chart 1.0.0 : n8n 2.x, serveur MCP dans le même service, préparation dans le pod sans droit Kubernetes, formulaire et notes aux conventions Onyxia, PostgreSQL découvert."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "À savoir",
+        "tableau": {
+          "colonnes": [
+            "Sujet",
+            "Limite"
+          ],
+          "lignes": [
+            [
+              "Réplicas",
+              "Un seul pod (SQLite sur un volume ReadWriteOnce). PostgreSQL possible, sans mode queue."
+            ],
+            [
+              "Authentification",
+              "Compte n8n (email et mot de passe). Keycloak SSPCloud refuse les redirections vers les hôtes de services : pas d’OIDC."
+            ],
+            [
+              "Notes",
+              "Conservées par Helm dans le Secret de la release : qui lit les Secrets du namespace lit le mot de passe affiché."
+            ],
+            [
+              "Réseau sortant",
+              "Pas d’adresse IP fixe, port 25 fermé (utiliser 587 ou 465)."
+            ],
+            [
+              "Volume et sauvegarde",
+              "Dans Onyxia, supprimer le service supprime le volume : exporter les workflows avant."
+            ],
+            [
+              "Portail",
+              "Un compte Grist propriétaire par portail. Formulaires sans pièce jointe ni liste tirée d’une table Grist."
+            ]
+          ]
+        },
+        "points": [
+          {
+            "texte": "Chart et scripts sous licence MIT ; n8n sous Sustainable Use License ; n8n-mcp sous MIT. Projet indépendant, non affilié à n8n GmbH."
           }
         ]
       }
+    ]
+  },
+  "en": {
+    "titre": "n8n for Onyxia: workflows and an MCP server on SSPCloud",
+    "description": "An n8n instance on SSPCloud, ready in two minutes: workflow editor, public webhooks, MCP server and a forms portal in Grist.",
+    "sur": "MCP service",
+    "h1": "An n8n instance on SSPCloud, ready in two minutes",
+    "chapo": "Workflow editor, public webhooks, an MCP server so an AI assistant builds workflows with the person driving it, and a portal to hand them over to colleagues from Grist.",
+    "actions": [
+      {
+        "texte": "Get started",
+        "href": "#s-demarrer-3"
+      },
+      {
+        "texte": "Source code",
+        "href": "https://github.com/nic01asFr/n8n-onyxia"
+      }
     ],
-    "garanties": [
+    "sections": [
       {
-        "titre": "Seule porte vers le workflow",
-        "texte": "Le webhook exige un secret que seul le portail détient : un appel direct est refusé."
+        "slot": "promesse",
+        "titre": "n8n as an ordinary Onyxia service",
+        "texte": [
+          "n8n connects APIs, databases and files through visual workflows. This chart starts it in an SSPCloud namespace like any Onyxia service: public address, password shown in “My services”, data on a persistent volume. The MCP server shipped with it lets Claude, Cursor or any MCP client read, create and debug workflows.",
+          "Running the bare n8n image is not enough on SSPCloud: the admin account creation screen stays open to the first visitor, and a password stored in a Kubernetes Secret cannot be found from the interface. This chart solves both with no extra rights."
+        ],
+        "points": [
+          {
+            "titre": "An Onyxia service like the others",
+            "texte": "Form, “Open” button, password to copy, suspend: the chart follows the conventions of the official InseeFrLab catalogues."
+          },
+          {
+            "titre": "Nothing open by default",
+            "texte": "The owner account exists from start-up, the MCP server requires a bearer token, and the API key it uses touches neither users nor security settings."
+          },
+          {
+            "titre": "Data stays in the namespace",
+            "texte": "Workflows, encrypted credentials and the SQLite database live on a namespace volume; Onyxia PostgreSQL as an option."
+          }
+        ]
       },
       {
-        "titre": "Identité confirmée par Grist",
-        "texte": "Avant tout lancement, le portail fait vérifier par Grist le jeton de la personne et le document d'où elle agit."
+        "slot": "capacites",
+        "titre": "What it does",
+        "cartes": [
+          {
+            "titre": "Over 400 integrations",
+            "texte": "REST APIs, databases, S3, messaging, language models: each node is set in the editor, credentials are encrypted. The Code node accepts JavaScript and Python."
+          },
+          {
+            "titre": "Workflows built by an assistant",
+            "texte": "Find a node, validate a workflow, create it, update it, read its executions: the n8n-mcp server exposes these tools over MCP, for Claude Code, Claude Desktop or Cursor."
+          },
+          {
+            "titre": "Workflows as forms in Grist",
+            "texte": "Pick workflows and draw their form in a visual editor: colleagues run them from a Grist document, and the result is saved in a table."
+          },
+          {
+            "titre": "Onyxia PostgreSQL discovered",
+            "texte": "One checkbox: if the project hosts a PostgreSQL service, n8n stores its data there instead of SQLite."
+          },
+          {
+            "titre": "Restricted access as an option",
+            "texte": "Allowed IP list and network policy, taken from the Onyxia region settings."
+          }
+        ]
       },
       {
-        "titre": "Ses droits, pas les tiens",
-        "texte": "Le workflow reçoit un jeton du demandeur, valable quelques minutes et pour ce seul document."
+        "slot": "apercu",
+        "titre": "Workflows as forms in Grist",
+        "texte": [
+          "A workflow helps whoever can open it. The actions portal puts it within colleagues’ reach: the chosen workflows get a form and run from a Grist document, with no n8n account. Each person acts with their own rights on the document."
+        ],
+        "galerie": [
+          {
+            "src": "assets/portail-editeur.png",
+            "alt": "The portal’s action editor: on the left the presentation and the form, on the right the preview that runs the workflow.",
+            "legende": "The editor: the form is set on the left, the preview on the right actually runs the workflow."
+          },
+          {
+            "src": "assets/portail-actions.png",
+            "alt": "The list of actions available in a Grist document: two cards, with their title, description and what each action can do.",
+            "legende": "In the document, each person sees the actions open to them."
+          },
+          {
+            "src": "assets/portail-resultat.png",
+            "alt": "The result of an action: Succeeded status, formatted summary, list of sources, and confirmation that the result is saved in the document’s table.",
+            "legende": "The result is shown formatted, then saved in the document’s table."
+          }
+        ],
+        "points": [
+          {
+            "titre": "The only door to the workflow",
+            "texte": "The webhook requires a secret only the portal holds: a direct call is refused."
+          },
+          {
+            "titre": "Identity confirmed by Grist",
+            "texte": "Before any run, the portal has Grist check the person’s token and the document they act from."
+          },
+          {
+            "titre": "The requester’s rights, not the workflow author’s",
+            "texte": "The workflow receives a token from the requester, valid for a few minutes and for that document only."
+          }
+        ]
+      },
+      {
+        "slot": "demarrer",
+        "titre": "Get started",
+        "texte": [
+          "From an SSPCloud Jupyter terminal started with the Kubernetes Edit role, one command installs the chart and registers it in “My services”. The script computes the addresses, generates the owner password and refuses to install a chart older than the one in place. Useful variables: OWNER_EMAIL, RELEASE, CHART_VERSION, SKIP_MCP=true, PORTAL=true."
+        ],
+        "code": [
+          {
+            "titre": "Install from a Jupyter terminal",
+            "texte": "curl -sL https://nic01asfr.github.io/n8n-onyxia/install.sh | bash"
+          },
+          {
+            "titre": "Or with Helm",
+            "texte": "helm repo add n8n-onyxia https://nic01asfr.github.io/n8n-onyxia\nhelm install n8n n8n-onyxia/n8n \\\n  --set ingress.hostname=user-IDEP-n8n.user.lab.sspcloud.fr \\\n  --set mcp.hostname=user-IDEP-n8n-mcp.user.lab.sspcloud.fr \\\n  --set ingress.ingressClassName=onyxia \\\n  --set security.email=adresse@exemple.fr \\\n  --set security.password=<mot-de-passe>"
+          },
+          {
+            "titre": "Connect Claude Code",
+            "texte": "claude mcp add n8n --transport http https://user-IDEP-n8n-mcp.user.lab.sspcloud.fr/mcp \\\n  --header \"Authorization: Bearer <jeton affiché dans les notes>\""
+          }
+        ]
+      },
+      {
+        "slot": "parcours",
+        "titre": "How it works",
+        "etapes": [
+          {
+            "titre": "Start the service",
+            "texte": "From the Onyxia catalogue, or with one command from a Jupyter terminal. Onyxia fills in the address, the email and a one-time password."
+          },
+          {
+            "titre": "The pod prepares itself",
+            "texte": "A side container creates the owner account before anyone reaches the address, then a limited API key for the MCP server. No Kubernetes rights are requested."
+          },
+          {
+            "titre": "Open the editor",
+            "texte": "Onyxia’s “Open” button leads to n8n; username and password are in the service notes, with the copy button."
+          },
+          {
+            "titre": "Connect an assistant",
+            "texte": "The notes give the MCP address, the token and the “claude mcp add” command ready to paste. A workflow described in plain language, the assistant builds it in the instance."
+          }
+        ]
+      },
+      {
+        "slot": "usages",
+        "titre": "When it matters",
+        "cartes": [
+          {
+            "titre": "Automate a processing chain",
+            "texte": "Fetch a file every night, drop it on SSPCloud S3, notify the team: n8n’s scheduler runs in the SSPCloud namespace, close to the data."
+          },
+          {
+            "titre": "Receive webhooks",
+            "texte": "GitHub, a form, a business tool: n8n exposes a public HTTPS address for each, covered by the SSPCloud domain certificate."
+          },
+          {
+            "titre": "Prototype with an assistant",
+            "texte": "The need is described in natural language; the assistant finds the right nodes, writes the workflow and reads the failed executions. The MCP server knows the full catalogue of n8n nodes."
+          },
+          {
+            "titre": "Equip a team that does not open n8n",
+            "texte": "Analyse a page, summarise a text, enrich a list: colleagues fill in a form in their Grist document, the workflow does the rest and the result is added to the shared document."
+          }
+        ]
+      },
+      {
+        "slot": "journal",
+        "titre": "What’s new",
+        "journal": [
+          {
+            "date": "2026-10-01",
+            "texte": "Chart 1.2.0: optional actions portal (workflows run as forms from Grist, visual editor, real trial run, identity checked by Grist, result saved in the document); Python Code nodes; install.sh refuses to install an older chart."
+          },
+          {
+            "date": "2026-09-11",
+            "texte": "Chart 1.0.2: one-command migration of 0.x instances (MIGRATE=true), with backup and reuse of the volume, hosts and former API key."
+          },
+          {
+            "date": "2026-09-11",
+            "texte": "Chart 1.0.0: n8n 2.x, MCP server in the same service, in-pod provisioning with no Kubernetes rights, form and notes following Onyxia conventions, PostgreSQL discovered."
+          }
+        ]
+      },
+      {
+        "slot": "savoir",
+        "titre": "Good to know",
+        "tableau": {
+          "colonnes": [
+            "Topic",
+            "Limit"
+          ],
+          "lignes": [
+            [
+              "Replicas",
+              "A single pod (SQLite on a ReadWriteOnce volume). PostgreSQL possible, without queue mode."
+            ],
+            [
+              "Authentication",
+              "n8n account (email and password). SSPCloud Keycloak refuses redirects to service hosts: no OIDC."
+            ],
+            [
+              "Notes",
+              "Kept by Helm in the release Secret: whoever reads the namespace Secrets reads the displayed password."
+            ],
+            [
+              "Outgoing network",
+              "No fixed IP address, port 25 closed (use 587 or 465)."
+            ],
+            [
+              "Volume and backup",
+              "In Onyxia, deleting the service deletes the volume: export workflows first."
+            ],
+            [
+              "Portal",
+              "One owner Grist account per portal. Forms without attachments or lists drawn from a Grist table."
+            ]
+          ]
+        },
+        "points": [
+          {
+            "texte": "Chart and scripts under the MIT licence; n8n under the Sustainable Use License; n8n-mcp under MIT. Independent project, not affiliated with n8n GmbH."
+          }
+        ]
       }
     ]
-  },
-  "points": [
-    {
-      "titre": "Un service Onyxia comme les autres",
-      "texte": "Formulaire, bouton « Ouvrir », mot de passe à copier, mise en veille : le chart suit les conventions des catalogues officiels InseeFrLab."
-    },
-    {
-      "titre": "Rien d'ouvert par défaut",
-      "texte": "Le compte owner existe dès le démarrage, le serveur MCP exige un jeton Bearer, et la clé API qu'il utilise ne touche ni aux utilisateurs ni aux réglages de sécurité."
-    },
-    {
-      "titre": "Les données restent dans l'espace",
-      "texte": "Workflows, credentials chiffrées et base SQLite vivent sur un volume du namespace. PostgreSQL Onyxia en option."
-    }
-  ],
-  "titreFonctionnalites": "Ce qu’il permet",
-  "fonctionnalites": [
-    {
-      "titre": "Plus de 400 intégrations",
-      "texte": "API REST, bases de données, S3, messageries, LLM : chaque nœud se configure dans l'éditeur, les credentials sont chiffrées. Le nœud Code accepte JavaScript et Python.",
-      "pourQui": "Pour qui : toute personne qui enchaîne des outils à la main."
-    },
-    {
-      "titre": "Workflows pilotés par un assistant",
-      "texte": "Rechercher un nœud, valider un workflow, le créer, le mettre à jour, lire ses exécutions : le serveur n8n-mcp expose ces outils au protocole MCP.",
-      "pourQui": "Pour qui : les utilisateurs de Claude Code, Claude Desktop ou Cursor."
-    },
-    {
-      "titre": "Workflows en formulaires dans Grist",
-      "texte": "Choisir des workflows, dessiner leur formulaire dans un éditeur visuel : des collègues les lancent depuis un document Grist et le résultat s'enregistre dans une table.",
-      "pourQui": "Pour qui : les équipes qui partagent un traitement avec des personnes qui n'ouvrent pas n8n."
-    },
-    {
-      "titre": "PostgreSQL Onyxia découvert automatiquement",
-      "texte": "Une case à cocher : si le projet héberge un service PostgreSQL, n8n y range ses données au lieu de SQLite.",
-      "pourQui": "Pour qui : les équipes qui partagent une instance."
-    },
-    {
-      "titre": "Accès restreint en option",
-      "texte": "Liste d'IP autorisées et politique réseau, reprises des réglages de la région Onyxia.",
-      "pourQui": "Pour qui : les instances qui traitent des données sensibles."
-    }
-  ],
-  "encart": {
-    "titre": "Pourquoi un chart dédié",
-    "texte": "Lancer l'image n8n ne suffit pas sur SSPCloud : l'écran de création du compte admin reste ouvert au premier visiteur, et un mot de passe rangé dans un Secret Kubernetes est introuvable depuis l'interface. Ce chart règle les deux sans droit supplémentaire.",
-    "lien": {
-      "libelle": "Lire le chart",
-      "url": "https://github.com/nic01asFr/n8n-onyxia/tree/main/charts/n8n"
-    }
-  },
-  "stack": {
-    "titre": "Stack ouverte",
-    "texte": "Tout est public et versionné : le chart, le script d'installation, le code du provisioning et du portail.",
-    "items": [
-      "n8n (Sustainable Use License)",
-      "czlonkowski/n8n-mcp (MIT)",
-      "moteur de formulaires grist_forms (MIT)",
-      "library-chart InseeFrLab",
-      "Helm, Kubernetes, Onyxia"
-    ]
-  },
-  "journal": [
-    {
-      "version": "chart 1.2.0",
-      "texte": "Portail d'actions en option : les workflows choisis deviennent des formulaires lancés depuis Grist, avec éditeur visuel, essai réel, identité vérifiée par Grist et résultat enregistré dans le document. Éprouvé de bout en bout sur grist.numerique.gouv.fr. Nœuds Code en Python, exécutés comme le JavaScript dans un conteneur isolé de n8n. install.sh refuse désormais d'installer un chart plus ancien que celui en place."
-    },
-    {
-      "version": "chart 1.0.2",
-      "texte": "Migration des instances 0.x en une commande (MIGRATE=true) : sauvegarde, passage par la dernière n8n 1.x pour garder le propriétaire des workflows, reprise du volume, des hôtes et de l’ancienne clé API."
-    },
-    {
-      "version": "chart 1.0.1",
-      "texte": "Testé comme un utilisateur dans la console Onyxia : le bouton « Ouvrir le service » mène à l’éditeur, l’adresse MCP reste lisible dans la fenêtre du service."
-    },
-    {
-      "version": "chart 1.0.0",
-      "texte": "n8n 2.x, serveur MCP intégré au même service, provisioning dans le pod sans droit Kubernetes, formulaire et notes aux conventions Onyxia, PostgreSQL découvert automatiquement."
-    },
-    {
-      "version": "chart 0.2.0",
-      "texte": "Deux charts séparés (n8n et n8n-mcp) et un script d'installation qui créait la clé API depuis le terminal Jupyter."
-    }
-  ]
+  }
 }
